@@ -12,6 +12,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - [Abstract API](abstractapi.md)
 - [Numverify (APILayer)](numverify.md)
 - [ScrapingDog](scrapingdog.md)
+- [Crawlbase](crawlbase.md)
 
 Offer (two sizes, fixed scope, USDC on Base, no KYC):
 
