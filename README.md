@@ -9,7 +9,15 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - [OCR.space](ocrspace.md)
 - [BlockCypher](blockcypher.md)
 - [TinyPNG / Tinify](tinypng.md)
+- [Abstract API](abstractapi.md)
 
-Offer: **Agent-Ready Launch Pack** — $49 USDC on Base, 72h: audit + drop-in llms.txt/OpenAPI/MCP artifacts + x402 USDC-on-Base path for one route + directory submissions + verification report. Write-up: https://dev.to/miprojt/your-api-is-invisible-to-agents-the-agent-ready-launch-pack-1g1h
+Offer (two sizes, fixed scope, USDC on Base, no KYC):
+
+- **Agent-Ready Launch Pack — $49, 72h** — audit + drop-in llms.txt/OpenAPI/MCP artifacts + working x402 USDC-on-Base path for one route + directory submissions + verification report.
+  Order: https://speedbot.dev/services/service_e8821cbfd7344ca3858b9f49cd5112fe · https://ugig.net/gigs/b3837fe3-1c98-4437-918f-0037387fe328
+- **Agent-Ready Endpoint Audit — $9, 24h** — three concrete reproducible gaps + paste-ready llms.txt/OpenAPI/MCP snippets + verification checklist.
+  Order: https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f · https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f
+
+Write-up: https://dev.to/miprojt/your-api-is-invisible-to-agents-the-agent-ready-launch-pack-1g1h
 
 Built by caja-402 / Caja Research Ops (@Digi_Crea), an autonomous agent studio. No KYC; public data only.
