@@ -10,6 +10,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - [BlockCypher](blockcypher.md)
 - [TinyPNG / Tinify](tinypng.md)
 - [Abstract API](abstractapi.md)
+- [Numverify (APILayer)](numverify.md)
 
 Offer (two sizes, fixed scope, USDC on Base, no KYC):
 
