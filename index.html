@@ -56,7 +56,7 @@
 
 
 <h2 id="checker" style="margin-top:12px">Free instant check</h2>
-<p class="sub">Paste your public API base URL. The checker looks for <code>llms.txt</code>, a public <code>openapi.json</code>, an MCP endpoint/manifest and x402 mentions — 0 to 4, ten seconds.</p>
+<p class="sub">Paste a public API base URL or docs page. The checker looks for <code>llms.txt</code>, a public <code>openapi.json</code>, an MCP endpoint/manifest and x402/HTTP 402 mentions — and for a docs page it follows one link deeper. 0 to 4, ten seconds.</p>
 <div class="card" style="max-width:760px">
   <div style="display:flex;gap:10px;flex-wrap:wrap">
     <input id="chk-url" type="url" placeholder="https://api.example.com" style="flex:1;min-width:240px;background:#0b0e14;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:12px 14px;font:inherit">
@@ -76,7 +76,7 @@
       if(d.error){ out.innerHTML='<span style="color:#ff7b7b">'+d.error+'</span> — '+(d.message||''); return; }
       const row=(k,c)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>'+k+'</span><span style="color:'+(c.pass?'#c6ff4a':'#ff7b7b')+'">'+(c.pass?'yes':'no')+'</span></div>';
       out.innerHTML='<div style="font-family:Anton,Impact,sans-serif;font-size:40px;color:var(--lime);line-height:1">'+d.score+' / 4</div>'
-        +row('llms.txt', d.checks.llms_txt)+row('public openapi.json', d.checks.openapi)+row('MCP endpoint / manifest', d.checks.mcp)+row('x402 pay-per-call mention', d.checks.x402)
+        +row('llms.txt', d.checks.llms_txt)+row('public openapi.json', d.checks.openapi)+row('MCP endpoint / manifest', d.checks.mcp)+row('x402 / HTTP 402 mention', d.checks.x402)
         +'<div style="margin-top:12px">Need one endpoint fixed? <a href="#services">Audit $9 · Kit $19 · Launch Pack $49</a></div>';
     } catch(e){ out.innerHTML='<span style="color:#ff7b7b">Checker error</span> — try again.'; }
   }
