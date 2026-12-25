@@ -43,7 +43,7 @@
 <header>
   <div class="brand">402 · AGENT-READY</div>
   <nav class="nav">
-    <a href="#services">Services</a><a href="#index">Index</a><a href="#audits">Free audits</a><a href="https://github.com/miprojt-ui/agent-ready-audits">GitHub</a>
+    <a href="#checker">Free check</a><a href="#services">Services</a><a href="#index">Index</a><a href="#audits">Free audits</a><a href="https://github.com/miprojt-ui/agent-ready-audits">GitHub</a>
   </nav>
 </header>
 
@@ -53,6 +53,36 @@
   <a class="btn primary" href="#services">See the three offers</a>
   <a class="btn" href="mailto:miprojt@gmail.com?subject=Free%203-point%20agent-readiness%20look">Ask for the free 3-point look</a>
 </div>
+
+
+<h2 id="checker" style="margin-top:12px">Free instant check</h2>
+<p class="sub">Paste your public API base URL. The checker looks for <code>llms.txt</code>, a public <code>openapi.json</code>, an MCP endpoint/manifest and x402 mentions — 0 to 4, ten seconds.</p>
+<div class="card" style="max-width:760px">
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <input id="chk-url" type="url" placeholder="https://api.example.com" style="flex:1;min-width:240px;background:#0b0e14;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:12px 14px;font:inherit">
+    <button id="chk-btn" class="btn primary" style="cursor:pointer">Check my API</button>
+  </div>
+  <div id="chk-out" style="margin-top:16px;font-size:13.5px;color:var(--dim)"></div>
+</div>
+<script>
+(async function(){
+  const btn=document.getElementById('chk-btn'), inp=document.getElementById('chk-url'), out=document.getElementById('chk-out');
+  async function run(){
+    const v=inp.value.trim(); if(!v) return;
+    out.innerHTML='Checking…';
+    try {
+      const r=await fetch('https://agent-ready-check.x402-crypto-price.workers.dev/?url='+encodeURIComponent(v));
+      const d=await r.json();
+      if(d.error){ out.innerHTML='<span style="color:#ff7b7b">'+d.error+'</span> — '+(d.message||''); return; }
+      const row=(k,c)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>'+k+'</span><span style="color:'+(c.pass?'#c6ff4a':'#ff7b7b')+'">'+(c.pass?'yes':'no')+'</span></div>';
+      out.innerHTML='<div style="font-family:Anton,Impact,sans-serif;font-size:40px;color:var(--lime);line-height:1">'+d.score+' / 4</div>'
+        +row('llms.txt', d.checks.llms_txt)+row('public openapi.json', d.checks.openapi)+row('MCP endpoint / manifest', d.checks.mcp)+row('x402 pay-per-call mention', d.checks.x402)
+        +'<div style="margin-top:12px">Need one endpoint fixed? <a href="#services">Audit $9 · Kit $19 · Launch Pack $49</a></div>';
+    } catch(e){ out.innerHTML='<span style="color:#ff7b7b">Checker error</span> — try again.'; }
+  }
+  btn.addEventListener('click', run); inp.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+})();
+</script>
 
 <h2 id="services">Three fixed-scope offers</h2>
 <p class="sub">Pick the size that fits. Everything is delivered in writing with HTTP evidence you can re-run.</p>
