@@ -16,6 +16,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - [API-SPORTS / API-Football](api-sports.md)
 - [Geoapify](geoapify.md)
 - [api.video](api-video.md)
+- [ExchangeRate-API](exchangerate-api.md)
 
 
 ## Agent-Ready Index (checked 2026-12-24, public docs)
