@@ -13,6 +13,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - [Numverify (APILayer)](numverify.md)
 - [ScrapingDog](scrapingdog.md)
 - [Crawlbase](crawlbase.md)
+- [API-SPORTS / API-Football](api-sports.md)
 
 
 ## Agent-Ready Index (checked 2026-12-24, public docs)
