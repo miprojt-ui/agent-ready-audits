@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.miprojt-ui/agent-ready-check",
+  "title": "Agent-Ready Check",
+  "description": "Free 0-4 agent-readiness check for any public URL: llms.txt, openapi.json, MCP, x402.",
+  "repository": {
+    "url": "https://github.com/miprojt-ui/agent-ready-audits",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agent-ready-check.x402-crypto-price.workers.dev/mcp"
+    }
+  ]
+}

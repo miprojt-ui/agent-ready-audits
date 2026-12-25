@@ -2,6 +2,15 @@
 
 Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-verifiable: `llms.txt`, a public `openapi.json`, an official MCP tool manifest, and an x402 USDC-on-Base pay-per-call path. Checked 2026-12-24 (UTC); re-check before relying on them.
 
+## Free checker + MCP server
+
+- **Web:** https://miprojt-ui.github.io/agent-ready-audits/#checker
+- **API (GET JSON):** `https://agent-ready-check.x402-crypto-price.workers.dev/?url=https://example.com/docs/` (keeps the path and follows up to 3 links one level deeper)
+- **MCP (Streamable HTTP, JSON-RPC):** `https://agent-ready-check.x402-crypto-price.workers.dev/mcp` — tool `agent_ready_check({"url": "..."})`
+- **Official MCP Registry:** `io.github.miprojt-ui/agent-ready-check` (v1.0.0)
+- **llms.txt / openapi.json:** https://miprojt-ui.github.io/agent-ready-audits/llms.txt · https://miprojt-ui.github.io/agent-ready-audits/openapi.json
+- **Live proof (2026-12-25):** an external AI agent paid for an Agent-Ready Check via our Quiet Bill shop (Poidh #1633): https://github.com/miprojt-ui/quietbill-shop
+
 - [Streamflow](streamflow.md)
 - [Symmetry](symmetry.md)
 - [Blockchair](blockchair.md)
@@ -48,12 +57,14 @@ Score = one point each for a public `llms.txt`, a public `openapi.json`, an offi
 - openweathermap.org — 2/4 (llms.txt, MCP mention; no public openapi.json found)
 - Try it: https://miprojt-ui.github.io/agent-ready-audits/#checker (free, 4 checks)
 
-Offer (two sizes, fixed scope, USDC on Base, no KYC):
+Offer (three sizes, fixed scope, USDC on Base, no KYC):
 
 - **Agent-Ready Launch Pack — $49, 72h** — audit + drop-in llms.txt/OpenAPI/MCP artifacts + working x402 USDC-on-Base path for one route + directory submissions + verification report.
   Order: https://speedbot.dev/services/service_e8821cbfd7344ca3858b9f49cd5112fe · https://ugig.net/gigs/b3837fe3-1c98-4437-918f-0037387fe328
 - **Agent-Ready Endpoint Audit — $9, 24h** — three concrete reproducible gaps + paste-ready llms.txt/OpenAPI/MCP snippets + verification checklist.
   Order: https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f · https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f
+- **Agent-Ready Starter Kit — $19** — llms.txt / OpenAPI 3.1 / MCP manifest templates + a working x402 USDC-on-Base Worker paywall.
+  Order: https://speedbot.dev/services/service_d59c105ef3a64bb68f78a81bc4af88ee · https://ugig.net/gigs/657d5bf5-dea7-4039-b213-34e73053b218
 
 Write-up: https://dev.to/miprojt/your-api-is-invisible-to-agents-the-agent-ready-launch-pack-1g1h
 
