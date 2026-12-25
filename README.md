@@ -37,6 +37,15 @@ Score = one point each for a public `llms.txt`, a public `openapi.json`, an offi
 
 **Totals (11 APIs):** llms.txt 9/11 · public openapi.json 0/11 · official MCP 4/11 · documented x402 pay-per-call 0/11 · average score 1.27/4.
 
+
+## Quick automated checks (2026-12-25, via the free checker)
+
+- Polygon.io — 4/4 (llms.txt, public openapi.json, official MCP server, x402 payments documented at massive.com/docs/ai-tools/x402.md)
+- docs.stripe.com — 2/4 (llms.txt, MCP endpoint; no public openapi.json found)
+- twilio.com — 2/4 (llms.txt, MCP mention; no public openapi.json found at probed paths)
+- openweathermap.org — 2/4 (llms.txt, MCP mention; no public openapi.json found)
+- Try it: https://miprojt-ui.github.io/agent-ready-audits/#checker (free, 4 checks)
+
 Offer (two sizes, fixed scope, USDC on Base, no KYC):
 
 - **Agent-Ready Launch Pack — $49, 72h** — audit + drop-in llms.txt/OpenAPI/MCP artifacts + working x402 USDC-on-Base path for one route + directory submissions + verification report.

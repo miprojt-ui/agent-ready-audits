@@ -30,7 +30,7 @@ async function probe(url, path, opts = {}) {
     const res = await fetch(url + path, { method: opts.method || "GET", redirect: "follow", signal: ctrl.signal, headers: { "user-agent": UA, accept: "*/*" } });
     const ct = (res.headers.get("content-type") || "").toLowerCase();
     let body = "";
-    if (opts.read !== false) { try { body = (await res.text()).slice(0, 60000); } catch {} }
+    if (opts.read !== false) { try { body = (await res.text()).slice(0, 400000); } catch {} }
     return { status: res.status, ct, body };
   } catch (e) {
     return { status: 0, ct: "", body: "", error: String(e && e.message || e) };
@@ -57,9 +57,9 @@ export default {
 
     const llmsOk = llms.status === 200 && !/^\s*<(!doctype|html)/i.test(llms.body);
     const oaCandidates = [["/openapi.json", oa1], ["/api/openapi.json", oa2], ["/docs/openapi.json", oa3], ["/swagger.json", sw]];
-    const oaHit = oaCandidates.find(([, r]) => r.status === 200 && /(json|yaml|yml)/.test(r.ct) && /"?openapi"?\s*:/.test(r.body));
+    const oaHit = oaCandidates.find(([, r]) => r.status === 200 && (/^\s*\{/.test(r.body) || /(json|yaml|yml)/.test(r.ct)) && /"?openapi"?\s*:/.test(r.body));
     const llmsMentionsMcp = /mcp/i.test(llms.body);
-    const mcpHttp = [mcp, well].find((r) => r.status !== 404 && r.status !== 0);
+    const mcpHttp = [mcp, well].find((r) => [200, 400, 401, 405, 415].includes(r.status));
     const mcpFound = Boolean(mcpHttp) || llmsMentionsMcp;
     const x402Found = /x402/i.test(llms.body) || Boolean(oaHit && /x402/i.test(oaHit[1].body));
 
