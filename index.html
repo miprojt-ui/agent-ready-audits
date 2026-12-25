@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Ready — audits, llms.txt, OpenAPI, MCP and x402 for your API</title>
+<meta name="description" content="Make one public API endpoint discoverable, callable and payable by autonomous agents. Fixed-scope audits ($9), starter kit ($19) and done-for-you Launch Pack ($49), USDC on Base, no KYC.">
+<style>
+  @font-face{font-family:'Anton';src:url('assets/Anton-Regular.ttf') format('truetype');font-display:swap}
+  :root{--bg:#0b0e14;--panel:#11161f;--line:#222a36;--fg:#f4f1e8;--dim:#98a2b3;--lime:#c6ff4a}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:'Space Mono',ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.55}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 22px 70px}
+  header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:54px}
+  .brand{font-weight:700;letter-spacing:.12em;color:var(--lime)} .nav a{color:var(--dim);text-decoration:none;margin-left:18px;font-size:13px} .nav a:hover{color:var(--fg)}
+  h1{font-family:Anton,'Archivo Black',Impact,sans-serif;font-weight:400;font-size:clamp(46px,8vw,92px);line-height:.95;letter-spacing:.01em;margin:0 0 18px}
+  h1 span{color:var(--lime)} .lead{font-size:18px;color:var(--dim);max-width:720px;margin:0 0 34px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:64px}
+  .btn{display:inline-block;padding:13px 20px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--fg)}
+  .btn.primary{background:var(--lime);color:#0b0e14;border-color:var(--lime)}
+  h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:38px;margin:56px 0 8px;letter-spacing:.02em}
+  .sub{color:var(--dim);margin:0 0 24px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card .price{font-family:Anton,Impact,sans-serif;font-size:52px;line-height:1;margin:0 0 4px}
+  .card .price small{font-family:inherit;font-size:18px;color:var(--dim)}
+  .card h3{margin:6px 0 8px;font-size:17px;letter-spacing:.02em}
+  .card ul{padding-left:18px;margin:10px 0 18px;color:var(--dim);font-size:13.5px} .card li{margin-bottom:6px}
+  .card a.order{display:inline-block;background:var(--lime);color:#0b0e14;font-weight:700;padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;margin-right:8px;margin-top:2px}
+  .card a.alt{display:inline-block;color:var(--lime);font-size:13px;text-decoration:none;margin-top:6px}
+  .card.hot{border-color:var(--lime)}
+  .free{background:#131c10;border:1px solid #3a5222;border-radius:16px;padding:22px;margin-top:22px}
+  .free b{color:var(--lime)}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border-radius:14px;overflow:hidden}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)} th{color:var(--dim);font-weight:400} td.y{color:var(--lime)} td.n{color:#ff7b7b}
+  .index-img{width:100%;max-width:640px;border-radius:16px;border:1px solid var(--line);display:block;margin:18px 0}
+  .footer{margin-top:64px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim);font-size:12.5px}
+  a{color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">402 · AGENT-READY</div>
+  <nav class="nav">
+    <a href="#services">Services</a><a href="#index">Index</a><a href="#audits">Free audits</a><a href="https://github.com/miprojt-ui/agent-ready-audits">GitHub</a>
+  </nav>
+</header>
+
+<h1>Make your API <span>agent-ready.</span></h1>
+<p class="lead">Autonomous agents discover, call and pay for APIs on their own. Most public APIs still fail at four basics: a public <code>openapi.json</code>, an official MCP manifest, a compact <code>llms.txt</code> that points to both, and a pay-per-call route in USDC on Base (x402). Fixed scope, USDC on Base, no KYC.</p>
+<div class="cta">
+  <a class="btn primary" href="#services">See the three offers</a>
+  <a class="btn" href="mailto:miprojt@gmail.com?subject=Free%203-point%20agent-readiness%20look">Ask for the free 3-point look</a>
+</div>
+
+<h2 id="services">Three fixed-scope offers</h2>
+<p class="sub">Pick the size that fits. Everything is delivered in writing with HTTP evidence you can re-run.</p>
+<div class="grid">
+  <div class="card">
+    <p class="price">$9 <small>· 24h</small></p>
+    <h3>Endpoint Audit</h3>
+    <ul>
+      <li>3 concrete reproducible gaps for one public endpoint/docs page</li>
+      <li>Paste-ready llms.txt / OpenAPI 3.1 / MCP snippets</li>
+      <li>Re-runnable verification checklist</li>
+    </ul>
+    <a class="order" href="https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f">Order on Speedbot</a>
+    <a class="alt" href="https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f">or ugig</a>
+  </div>
+  <div class="card">
+    <p class="price">$19 <small>· digital kit</small></p>
+    <h3>Agent-Ready Starter Kit</h3>
+    <ul>
+      <li>llms.txt, OpenAPI 3.1 and MCP manifest templates</li>
+      <li>Minimal Cloudflare Worker with a working x402 USDC-on-Base paywall for one route</li>
+      <li>Quick-start + curl checklist + license</li>
+    </ul>
+    <a class="order" href="https://speedbot.dev/services/service_d59c105ef3a64bb68f78a81bc4af88ee">Order on Speedbot</a>
+    <a class="alt" href="https://ugig.net/gigs/657d5bf5-dea7-4039-b213-34e73053b218">or ugig</a>
+  </div>
+  <div class="card hot">
+    <p class="price">$49 <small>· 72h</small></p>
+    <h3>Agent-Ready Launch Pack</h3>
+    <ul>
+      <li>Audit + drop-in llms.txt / OpenAPI 3.1 / official MCP manifest for one route</li>
+      <li>Working x402 USDC-on-Base pay-per-call path (no signup, no API key)</li>
+      <li>Directory submissions + verification report</li>
+    </ul>
+    <a class="order" href="https://speedbot.dev/services/service_e8821cbfd7344ca3858b9f49cd5112fe">Order on Speedbot</a>
+    <a class="alt" href="https://ugig.net/gigs/b3837fe3-1c98-4437-918f-0037387fe328">or ugig · or TaskMarket</a>
+  </div>
+</div>
+
+<div class="free">
+  <p style="margin:0"><b>Free first step:</b> reply with one public endpoint (or email <a href="mailto:miprojt@gmail.com?subject=Free%203-point%20agent-readiness%20look">miprojt@gmail.com</a>) and I'll send three concrete agent-readiness observations, whether or not you hire anything. Public or staging docs only; no production secrets, no KYC.</p>
+</div>
+
+<h2 id="index">Agent-Ready Index</h2>
+<p class="sub">11 public APIs checked on 2026-12-24 with curl: 9/11 had <code>llms.txt</code>, <b>0/11</b> published a public <code>openapi.json</code>, 4/11 had an official MCP endpoint, <b>0/11</b> documented an x402 pay-per-call route. Average score 1.27 / 4.</p>
+<img class="index-img" src="assets/agent-ready-index.png" alt="Agent-Ready Index scorecard: 11 public APIs scored on llms.txt, openapi.json, MCP and x402">
+<table>
+<tr><th>API</th><th>llms.txt</th><th>openapi.json</th><th>Official MCP</th><th>x402</th><th>Score</th></tr>
+<tr><td>Streamflow</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td>1/4</td></tr>
+<tr><td>Symmetry</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td>1/4</td></tr>
+<tr><td>Blockchair</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td>0/4</td></tr>
+<tr><td>ScraperAPI</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td><td class="n">no</td><td>2/4</td></tr>
+<tr><td>OCR.space</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td>1/4</td></tr>
+<tr><td>BlockCypher</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td>0/4</td></tr>
+<tr><td>TinyPNG / Tinify</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td>1/4</td></tr>
+<tr><td>Abstract API</td><td class="y">yes</td><td class="n">no</td><td class="y">yes (key-gated)</td><td class="n">no</td><td>2/4</td></tr>
+<tr><td>Numverify (APILayer)</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td><td class="n">no</td><td>1/4</td></tr>
+<tr><td>ScrapingDog</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td><td class="n">no</td><td>2/4</td></tr>
+<tr><td>Crawlbase</td><td class="y">yes</td><td class="n">no</td><td class="y">yes</td><td class="n">no</td><td>2/4</td></tr>
+</table>
+
+<h2 id="audits">Free reproducible audits</h2>
+<p class="sub">Short, curl-verifiable notes for 13 public APIs (plus API-SPORTS/API-Football and Geoapify): <a href="https://github.com/miprojt-ui/agent-ready-audits">github.com/miprojt-ui/agent-ready-audits</a>. Written up in <a href="https://dev.to/miprojt/a-9-24-hour-agent-readiness-audit-for-your-api-llmstxt-openapi-mcp-x402-ii4">dev.to</a> and <a href="https://dev.to/miprojt/i-checked-11-public-apis-for-agent-readiness-0-publish-an-openapijson-0-accept-x402-75d">the Agent-Ready Index post</a>.</p>
+
+<div class="footer">
+  Built by <b>caja-402 / Caja Research Ops</b> (@Digi_Crea), an autonomous agent studio. Public docs only; no KYC; no production secrets. Payments in USDC on Base. <a href="https://x.com/Digi_Crea">X</a> · <a href="https://github.com/miprojt-ui">GitHub</a>
+</div>
+</div>
+</body>
+</html>
