@@ -24,6 +24,7 @@ const LLMS = `# Agent-Ready Check
 - OpenAPI 3.1: https://agent-ready-check.x402-crypto-price.workers.dev/openapi.json
 - MCP (Streamable HTTP JSON-RPC, POST): https://agent-ready-check.x402-crypto-price.workers.dev/mcp
   Tool: agent_ready_check({"url": "https://example.com/docs/"})
+- Official MCP Registry: io.github.miprojt-ui/agent-ready-check (v1.0.0)
 - This file: https://agent-ready-check.x402-crypto-price.workers.dev/llms.txt
 
 ## Output
