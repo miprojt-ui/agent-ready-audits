@@ -14,6 +14,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - [ScrapingDog](scrapingdog.md)
 - [Crawlbase](crawlbase.md)
 - [API-SPORTS / API-Football](api-sports.md)
+- [Geoapify](geoapify.md)
 
 
 ## Agent-Ready Index (checked 2026-12-24, public docs)
