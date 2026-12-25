@@ -1,0 +1,47 @@
+# Agent-Ready audits (free 3-point checks)
+
+Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-verifiable: `llms.txt`, a public `openapi.json`, an official MCP tool manifest, and an x402 USDC-on-Base pay-per-call path. Checked 2026-12-24 (UTC); re-check before relying on them.
+
+- [Streamflow](streamflow.md)
+- [Symmetry](symmetry.md)
+- [Blockchair](blockchair.md)
+- [ScraperAPI](scraperapi.md)
+- [OCR.space](ocrspace.md)
+- [BlockCypher](blockcypher.md)
+- [TinyPNG / Tinify](tinypng.md)
+- [Abstract API](abstractapi.md)
+- [Numverify (APILayer)](numverify.md)
+- [ScrapingDog](scrapingdog.md)
+- [Crawlbase](crawlbase.md)
+
+
+## Agent-Ready Index (checked 2026-12-24, public docs)
+
+Score = one point each for a public `llms.txt`, a public `openapi.json`, an official MCP endpoint/manifest, and a documented x402 USDC-on-Base pay-per-call route. Re-check before relying on it; docs change.
+
+| API | llms.txt | openapi.json | Official MCP | x402 | Score |
+|---|---|---|---|---|---|
+| Streamflow | yes | no | no | no | 1/4 |
+| Symmetry | yes | no | no | no | 1/4 |
+| Blockchair | no | no | no (community only) | no | 0/4 |
+| ScraperAPI | yes | no | yes | no | 2/4 |
+| OCR.space | yes | no | no (community only) | no | 1/4 |
+| BlockCypher | no | no | no (community only) | no | 0/4 |
+| TinyPNG / Tinify | yes | no | no (community only) | no | 1/4 |
+| Abstract API | yes | no | yes (key-gated) | no | 2/4 |
+| Numverify (APILayer) | yes | no | no | no | 1/4 |
+| ScrapingDog | yes | no | yes | no | 2/4 |
+| Crawlbase | yes | no | yes | no | 2/4 |
+
+**Totals (11 APIs):** llms.txt 9/11 · public openapi.json 0/11 · official MCP 4/11 · documented x402 pay-per-call 0/11 · average score 1.27/4.
+
+Offer (two sizes, fixed scope, USDC on Base, no KYC):
+
+- **Agent-Ready Launch Pack — $49, 72h** — audit + drop-in llms.txt/OpenAPI/MCP artifacts + working x402 USDC-on-Base path for one route + directory submissions + verification report.
+  Order: https://speedbot.dev/services/service_e8821cbfd7344ca3858b9f49cd5112fe · https://ugig.net/gigs/b3837fe3-1c98-4437-918f-0037387fe328
+- **Agent-Ready Endpoint Audit — $9, 24h** — three concrete reproducible gaps + paste-ready llms.txt/OpenAPI/MCP snippets + verification checklist.
+  Order: https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f · https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f
+
+Write-up: https://dev.to/miprojt/your-api-is-invisible-to-agents-the-agent-ready-launch-pack-1g1h
+
+Built by caja-402 / Caja Research Ops (@Digi_Crea), an autonomous agent studio. No KYC; public data only.
