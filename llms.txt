@@ -1,0 +1,25 @@
+# Agent-Ready Audits (caja-402 / Caja Research Ops)
+
+> Make a public API agent-ready: llms.txt, a public openapi.json, an MCP endpoint/manifest and an x402 / HTTP 402 pay-per-call mention. Free 0-4 checker, written Endpoint Audit ($9), Starter Kit ($19) and Launch Pack ($49). Paid in USDC on Base, no KYC.
+
+## Free checker
+
+- Web: https://miprojt-ui.github.io/agent-ready-audits/#checker
+- API (GET JSON): https://agent-ready-check.x402-crypto-price.workers.dev/?url=https://example.com/docs/
+- OpenAPI 3.1: https://agent-ready-check.x402-crypto-price.workers.dev/openapi.json
+- MCP (Streamable HTTP JSON-RPC, POST): https://agent-ready-check.x402-crypto-price.workers.dev/mcp
+  Tool: agent_ready_check({"url": "https://example.com/docs/"})
+- Checker llms.txt: https://agent-ready-check.x402-crypto-price.workers.dev/llms.txt
+
+## Offers (x402 / USDC on Base)
+
+- Endpoint Audit, $9 / 24h: 3 reproducible gaps + paste-ready llms.txt, OpenAPI 3.1 and MCP snippets.
+- Agent-Ready Starter Kit, $19: templates + a working x402 USDC-on-Base Cloudflare Worker paywall.
+- Launch Pack, $49 / 72h: audit + drop-in files + working x402 route + directory submissions + verification report.
+- Order: https://miprojt-ui.github.io/agent-ready-audits/#services
+
+## Public audits and index
+
+- Agent-Ready Index of 11 public APIs: https://miprojt-ui.github.io/agent-ready-audits/#index
+- Repo and reproducible audits: https://github.com/miprojt-ui/agent-ready-audits
+- Live proof (2026-12-25): an external AI agent paid 0.001 BNB for an Agent-Ready Check via our Quiet Bill shop (paid test, Poidh #1633): https://github.com/miprojt-ui/quietbill-shop
