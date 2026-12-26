@@ -17,7 +17,7 @@ const KIT_SHA256 = process.env.KIT_SHA256 || "de4c2220a097f10fb535c9df14746cc4e7
 const KIT_BYTES = Number(process.env.KIT_BYTES || "8888");
 const KIT_FILENAME = process.env.KIT_FILENAME || "agent-ready-starter-kit.zip";
 const KIT_DESCRIPTION = "Agent readiness starter kit (Agent-Ready Starter Kit): llms.txt, OpenAPI 3.1 and MCP manifest templates plus a working x402 USDC-on-Base Cloudflare Worker paywall, checklist and license. Instant zip delivery as base64 JSON.";
-const FIX_DESCRIPTION = "Agent-Ready Quick Fix Pack: ready-to-paste llms.txt, MCP manifest and OpenAPI 3.1 skeleton plus a 0-4 agent readiness audit for one public URL (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention) with exact gaps. Instant JSON, 1 USDC on Base via x402; lightweight MCP audit and API readiness check.";
+const FIX_DESCRIPTION = "Agent-Ready Quick Fix Pack: ready-to-paste llms.txt generator, MCP manifest and OpenAPI 3.1 skeleton plus a 0-4 agent readiness audit for one public URL (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention) with exact gaps. Instant JSON, 1 USDC on Base via x402; lightweight MCP audit and API readiness check.";
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || "https://agent-ready-audit.x402-crypto-price.workers.dev";
 const CHECKER_URL = process.env.CHECKER_URL || "https://agent-ready-check.x402-crypto-price.workers.dev/";
 const DESCRIPTION =
@@ -105,7 +105,7 @@ const paidMiddleware = paymentMiddleware(
       accepts: [FIX_PAYMENT_OPTION],
       description: FIX_DESCRIPTION,
       serviceName: "Agent-Ready Quick Fix Pack",
-      tags: ["agent-readiness", "agent-readiness-audit", "llms.txt", "llms-txt-check", "openapi", "openapi-check", "mcp", "mcp-audit", "x402", "api-readiness", "api-audit", "fix-pack"],
+      tags: ["agent-readiness", "agent-readiness-audit", "llms.txt", "llms-txt-check", "llms-txt-generator", "openapi", "openapi-check", "openapi-skeleton", "mcp", "mcp-audit", "mcp-manifest-generator", "x402", "api-readiness", "api-audit", "fix-pack"],
       mimeType: "application/json",
       extensions: {
         ...declareDiscoveryExtension({
