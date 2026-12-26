@@ -18,3 +18,7 @@ CHECKER_URL = "https://agent-ready-check.x402-crypto-price.workers.dev/"
 [[kv_namespaces]]
 binding = "KIT"
 id = "8c64f02066894bc380ecc25cca84c894"
+
+[[services]]
+binding = "CHECKER"
+service = "agent-ready-check"

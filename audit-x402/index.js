@@ -392,7 +392,7 @@ app.get("/audit", async (c) => {
   if (!target) return c.json({ error: "invalid_url" }, 400);
   let data;
   try {
-    const r = await fetch(`${CHECKER_URL}?url=${encodeURIComponent(target)}`, {
+    const r = await c.env.CHECKER.fetch(`https://agent-ready-check.internal/?url=${encodeURIComponent(target)}`, {
       headers: { "user-agent": "agent-ready-audit/1.0 (+https://miprojt-ui.github.io/agent-ready-audits/)" },
       signal: AbortSignal.timeout(30_000),
     });
