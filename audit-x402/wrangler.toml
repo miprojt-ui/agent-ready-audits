@@ -8,5 +8,13 @@ PAY_TO = "0x160eB82D01495c0E5353d24C83a70B409af60285"
 PAYMENT_NETWORK = "eip155:8453"
 FACILITATOR_URL = "https://facilitator.payai.network"
 PRICE_PER_CALL = "$9.00"
+KIT_PRICE = "$19.00"
+KIT_SHA256 = "de4c2220a097f10fb535c9df14746cc4e7e36c82f3b906ddf22f05cd896483e5"
+KIT_BYTES = "8888"
+KIT_FILENAME = "agent-ready-starter-kit.zip"
 PUBLIC_BASE_URL = "https://agent-ready-audit.x402-crypto-price.workers.dev"
 CHECKER_URL = "https://agent-ready-check.x402-crypto-price.workers.dev/"
+
+[[kv_namespaces]]
+binding = "KIT"
+id = "8c64f02066894bc380ecc25cca84c894"

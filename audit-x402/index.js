@@ -11,6 +11,11 @@ const app = new Hono();
 const NETWORK = process.env.PAYMENT_NETWORK || "eip155:8453";
 const PAY_TO = process.env.PAY_TO;
 const PRICE_PER_CALL = process.env.PRICE_PER_CALL || "$9.00";
+const KIT_PRICE = process.env.KIT_PRICE || "$19.00";
+const KIT_SHA256 = process.env.KIT_SHA256 || "de4c2220a097f10fb535c9df14746cc4e7e36c82f3b906ddf22f05cd896483e5";
+const KIT_BYTES = Number(process.env.KIT_BYTES || "8888");
+const KIT_FILENAME = process.env.KIT_FILENAME || "agent-ready-starter-kit.zip";
+const KIT_DESCRIPTION = "Agent-Ready Starter Kit: llms.txt, OpenAPI 3.1 and MCP manifest templates plus a working x402 USDC-on-Base Cloudflare Worker paywall, checklist and license. Instant zip delivery as base64 JSON.";
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || "https://agent-ready-audit.x402-crypto-price.workers.dev";
 const CHECKER_URL = process.env.CHECKER_URL || "https://agent-ready-check.x402-crypto-price.workers.dev/";
 const DESCRIPTION =
@@ -31,6 +36,11 @@ const PAYMENT_OPTION = {
   network: NETWORK,
   payTo: PAY_TO,
   maxTimeoutSeconds: 120,
+};
+
+const KIT_PAYMENT_OPTION = {
+  ...PAYMENT_OPTION,
+  price: KIT_PRICE,
 };
 
 let facilitatorInitialization;
@@ -77,6 +87,21 @@ const paidMiddleware = paymentMiddleware(
               report_markdown: "# Agent-Ready Endpoint Audit — https://example.com/docs/ ...",
               generated_at: "2026-12-26T00:00:00.000Z",
             },
+            schema: { type: "object" },
+          },
+        }),
+      },
+    },
+    "GET /starter-kit": {
+      accepts: [KIT_PAYMENT_OPTION],
+      description: KIT_DESCRIPTION,
+      mimeType: "application/json",
+      extensions: {
+        ...declareDiscoveryExtension({
+          input: {},
+          inputSchema: { properties: {} },
+          output: {
+            example: { product: "Agent-Ready Starter Kit", filename: "agent-ready-starter-kit.zip", bytes: 8888, sha256: "de4c2220…", zip_base64: "UEsDB…" },
             schema: { type: "object" },
           },
         }),
@@ -195,28 +220,31 @@ function buildReport(data, target) {
 }
 
 app.use(async (c, next) => {
-  if (c.req.path === "/audit") {
+  const isAudit = c.req.path === "/audit";
+  const isKit = c.req.path === "/starter-kit";
+  if (!isAudit && !isKit) return next();
+  if (isAudit) {
     const target = cleanUrl(c.req.query("url"));
     if (!target) {
       return c.json({ error: "invalid_url", message: "Pass ?url=https://public-api.example.com or https://example.com/docs/ (public http(s) URLs only)." }, 400);
     }
+  }
+  try {
+    await ensureFacilitator();
+  } catch (error) {
+    return c.json({ error: "facilitator_unavailable", message: "Payment facilitator did not answer; retry in a few seconds." }, 503);
+  }
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
-      await ensureFacilitator();
+      return await paidMiddleware(c, next);
     } catch (error) {
-      return c.json({ error: "facilitator_unavailable", message: "Payment facilitator did not answer; retry in a few seconds." }, 503);
-    }
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      try {
-        return await paidMiddleware(c, next);
-      } catch (error) {
-        if (attempt === 2) {
-          return c.json({ error: "facilitator_unavailable", message: "Payment facilitator did not answer; retry in a few seconds." }, 503);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 800));
+      if (attempt === 2) {
+        return c.json({ error: "facilitator_unavailable", message: "Payment facilitator did not answer; retry in a few seconds." }, 503);
       }
+      await new Promise((resolve) => setTimeout(resolve, 800));
     }
   }
-  return paidMiddleware(c, next);
+  return c.json({ error: "facilitator_unavailable" }, 503);
 });
 
 const VERIFY_402INDEX = "454c122c08b87233373f937b1867b003c8c5dcf3b3c14994ab7f69694092ae66";
@@ -233,6 +261,7 @@ app.get("/", (c) => c.json({
   payTo: PAY_TO,
   paidEndpoints: {
     audit: { path: "/audit", query: { url: "public http(s) URL or docs page" }, price: PRICE_PER_CALL, delivery: "instant JSON + markdown report" },
+    starterKit: { path: "/starter-kit", price: KIT_PRICE, delivery: "instant JSON with zip_base64 (agent-ready-starter-kit.zip)" },
   },
   freeChecker: { url: CHECKER_URL, docs: "https://miprojt-ui.github.io/agent-ready-audits/#checker" },
   discovery: ["/.well-known/x402", "/openapi.json", "/llms.txt"],
@@ -250,6 +279,8 @@ const discoveryAccepts = [{
   extra: { name: "USD Coin", version: "2" },
 }];
 
+const kitAccepts = [{ ...discoveryAccepts[0], amount: (Number(KIT_PRICE.replace("$", "")) * 1_000_000).toString() }];
+
 const discoveryManifest = {
   x402Version: 2,
   resource: `${PUBLIC_BASE_URL}/audit`,
@@ -259,6 +290,7 @@ const discoveryManifest = {
   accepts: discoveryAccepts,
   resources: [
     { url: `${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/`, description: DESCRIPTION, accepts: discoveryAccepts },
+    { url: `${PUBLIC_BASE_URL}/starter-kit`, description: KIT_DESCRIPTION, accepts: kitAccepts },
   ],
 };
 
@@ -270,11 +302,12 @@ app.get("/llms.txt", (c) => c.text(`# Agent-Ready Audit API (x402)
 
 > Paid written audit for one public URL: 0-4 checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), concrete gaps, paste-ready snippets and re-run commands.
 
-## Endpoint
+## Endpoints
 
 - GET ${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/
-- Price: ${PRICE_PER_CALL} USDC on Base (eip155:8453), paid with x402 exact scheme, no account or API key.
-- Response: JSON with url, score (0-4), checks, report_markdown, generated_at.
+  Price: ${PRICE_PER_CALL} USDC on Base (eip155:8453), x402 exact, no account or API key. Response: JSON with url, score (0-4), checks, report_markdown, generated_at.
+- GET ${PUBLIC_BASE_URL}/starter-kit
+  Price: ${KIT_PRICE} USDC on Base (eip155:8453), x402 exact. Response: JSON with filename, bytes, sha256 and zip_base64 (agent-ready-starter-kit.zip: llms.txt/OpenAPI/MCP templates + working x402 Worker paywall).
 
 ## Free alternative
 
@@ -311,9 +344,39 @@ app.get("/openapi.json", (c) => c.json({
         },
       },
     },
+    "/starter-kit": {
+      get: {
+        operationId: "agentReadyStarterKit",
+        summary: "Buy the Agent-Ready Starter Kit zip (x402, 19 USDC on Base)",
+        responses: {
+          200: { description: "Starter kit JSON including zip_base64, sha256 and bytes", content: { "application/json": { schema: { type: "object" } } } },
+          402: { description: "Payment required (x402 exact USDC on Base)" },
+        },
+      },
+    },
     "/llms.txt": { get: { operationId: "llms", summary: "Service map for agents", responses: { 200: { description: "text/plain" } } } },
   },
 }));
+
+app.get("/starter-kit", async (c) => {
+  if (!c.env || !c.env.KIT) return c.json({ error: "kit_storage_unavailable" }, 503);
+  const zip_base64 = await c.env.KIT.get("kit_b64");
+  if (!zip_base64) return c.json({ error: "kit_missing" }, 503);
+  return c.json({
+    product: "Agent-Ready Starter Kit",
+    filename: KIT_FILENAME,
+    bytes: KIT_BYTES,
+    sha256: KIT_SHA256,
+    price_paid_usdc: KIT_PRICE.replace("$", ""),
+    delivered_by: "agent-ready-audit (x402)",
+    license: "Single-team commercial license; see LICENSE.txt inside the zip.",
+    contents: [
+      "README.md", "CHECKLIST.md", "templates/llms.txt", "templates/openapi.yaml", "templates/mcp-tools.json",
+      "x402-paywall/worker.js", "x402-paywall/wrangler.toml", "x402-paywall/package.json", "x402-paywall/README.md", "LICENSE.txt",
+    ],
+    zip_base64,
+  });
+});
 
 app.get("/audit", async (c) => {
   const target = cleanUrl(c.req.query("url"));
