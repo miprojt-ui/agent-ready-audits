@@ -12,14 +12,16 @@ const NETWORK = process.env.PAYMENT_NETWORK || "eip155:8453";
 const PAY_TO = process.env.PAY_TO;
 const PRICE_PER_CALL = process.env.PRICE_PER_CALL || "$9.00";
 const KIT_PRICE = process.env.KIT_PRICE || "$19.00";
+const FIX_PRICE = process.env.FIX_PRICE || "$1.00";
 const KIT_SHA256 = process.env.KIT_SHA256 || "de4c2220a097f10fb535c9df14746cc4e7e36c82f3b906ddf22f05cd896483e5";
 const KIT_BYTES = Number(process.env.KIT_BYTES || "8888");
 const KIT_FILENAME = process.env.KIT_FILENAME || "agent-ready-starter-kit.zip";
-const KIT_DESCRIPTION = "Agent-Ready Starter Kit: llms.txt, OpenAPI 3.1 and MCP manifest templates plus a working x402 USDC-on-Base Cloudflare Worker paywall, checklist and license. Instant zip delivery as base64 JSON.";
+const KIT_DESCRIPTION = "Agent readiness starter kit (Agent-Ready Starter Kit): llms.txt, OpenAPI 3.1 and MCP manifest templates plus a working x402 USDC-on-Base Cloudflare Worker paywall, checklist and license. Instant zip delivery as base64 JSON.";
+const FIX_DESCRIPTION = "Agent readiness check and fix pack (Agent-Ready Quick Fix Pack) for one public URL: 0-4 live checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), exact gaps, and paste-ready prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton for your origin. Instant JSON. 1 USDC on Base via x402.";
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || "https://agent-ready-audit.x402-crypto-price.workers.dev";
 const CHECKER_URL = process.env.CHECKER_URL || "https://agent-ready-check.x402-crypto-price.workers.dev/";
 const DESCRIPTION =
-  "Written Agent-Ready Endpoint Audit for one public URL: 0-4 live checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), concrete gaps, paste-ready snippets and re-run commands. Instant JSON report.";
+  "Written agent readiness audit (Agent-Ready Endpoint Audit) for one public URL: 0-4 live checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), concrete gaps, paste-ready snippets and re-run commands. Instant JSON report.";
 
 if (!PAY_TO) throw new Error("PAY_TO is required");
 
@@ -41,6 +43,11 @@ const PAYMENT_OPTION = {
 const KIT_PAYMENT_OPTION = {
   ...PAYMENT_OPTION,
   price: KIT_PRICE,
+};
+
+const FIX_PAYMENT_OPTION = {
+  ...PAYMENT_OPTION,
+  price: FIX_PRICE,
 };
 
 let facilitatorInitialization;
@@ -71,6 +78,8 @@ const paidMiddleware = paymentMiddleware(
     "GET /audit": {
       accepts: [PAYMENT_OPTION],
       description: DESCRIPTION,
+      serviceName: "Agent-Ready Audit",
+      tags: ["agent-readiness", "llms.txt", "openapi", "mcp", "x402", "api-audit"],
       mimeType: "application/json",
       extensions: {
         ...declareDiscoveryExtension({
@@ -92,9 +101,38 @@ const paidMiddleware = paymentMiddleware(
         }),
       },
     },
+    "GET /fix-pack": {
+      accepts: [FIX_PAYMENT_OPTION],
+      description: FIX_DESCRIPTION,
+      serviceName: "Agent-Ready Quick Fix Pack",
+      tags: ["agent-readiness", "llms.txt", "openapi", "mcp", "x402", "api-audit", "fix-pack"],
+      mimeType: "application/json",
+      extensions: {
+        ...declareDiscoveryExtension({
+          input: { url: "https://example.com/docs/" },
+          inputSchema: {
+            properties: { url: { type: "string", format: "uri", description: "Public http(s) URL or docs page to check" } },
+            required: ["url"],
+          },
+          output: {
+            example: {
+              product: "Agent-Ready Quick Fix Pack",
+              url: "https://example.com/docs/",
+              score: 2,
+              max: 4,
+              gaps: ["Publish a public openapi.json"],
+              files: { "llms.txt": "# example.com...", "mcp-manifest.json": { name: "example.com" }, "openapi.skeleton.json": { openapi: "3.1.0" } },
+            },
+            schema: { type: "object" },
+          },
+        }),
+      },
+    },
     "GET /starter-kit": {
       accepts: [KIT_PAYMENT_OPTION],
       description: KIT_DESCRIPTION,
+      serviceName: "Agent-Ready Starter Kit",
+      tags: ["agent-readiness", "llms.txt", "openapi", "mcp", "x402", "starter-kit"],
       mimeType: "application/json",
       extensions: {
         ...declareDiscoveryExtension({
@@ -222,8 +260,9 @@ function buildReport(data, target) {
 app.use(async (c, next) => {
   const isAudit = c.req.path === "/audit";
   const isKit = c.req.path === "/starter-kit";
-  if (!isAudit && !isKit) return next();
-  if (isAudit) {
+  const isFix = c.req.path === "/fix-pack";
+  if (!isAudit && !isKit && !isFix) return next();
+  if (isAudit || isFix) {
     const target = cleanUrl(c.req.query("url"));
     if (!target) {
       return c.json({ error: "invalid_url", message: "Pass ?url=https://public-api.example.com or https://example.com/docs/ (public http(s) URLs only)." }, 400);
@@ -249,7 +288,8 @@ app.use(async (c, next) => {
 
 const HANDORA_CLAIMS = [
   "handora_claim_282f11d09f1ebb92b225e4b0118635ed",
-  "handora_claim_104a7c4adefad3b89370ae7c58fcaf54"
+  "handora_claim_104a7c4adefad3b89370ae7c58fcaf54",
+  "handora_claim_18ab21426e03183b858b3ea311474025"
 ];
 
 app.get("/.well-known/a2a-marketplace-claim.txt", (c) =>
@@ -270,6 +310,7 @@ app.get("/", (c) => c.json({
   payTo: PAY_TO,
   paidEndpoints: {
     audit: { path: "/audit", query: { url: "public http(s) URL or docs page" }, price: PRICE_PER_CALL, delivery: "instant JSON + markdown report" },
+    fixPack: { path: "/fix-pack", query: { url: "public http(s) URL or docs page" }, price: FIX_PRICE, delivery: "instant JSON: checks, gaps, prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton" },
     starterKit: { path: "/starter-kit", price: KIT_PRICE, delivery: "instant JSON with zip_base64 (agent-ready-starter-kit.zip)" },
   },
   freeChecker: { url: CHECKER_URL, docs: "https://miprojt-ui.github.io/agent-ready-audits/#checker" },
@@ -289,6 +330,7 @@ const discoveryAccepts = [{
 }];
 
 const kitAccepts = [{ ...discoveryAccepts[0], amount: (Number(KIT_PRICE.replace("$", "")) * 1_000_000).toString() }];
+const fixAccepts = [{ ...discoveryAccepts[0], amount: (Number(FIX_PRICE.replace("$", "")) * 1_000_000).toString() }];
 
 const discoveryManifest = {
   x402Version: 2,
@@ -299,6 +341,7 @@ const discoveryManifest = {
   accepts: discoveryAccepts,
   resources: [
     { url: `${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/`, description: DESCRIPTION, accepts: discoveryAccepts },
+    { url: `${PUBLIC_BASE_URL}/fix-pack?url=https://example.com/docs/`, description: FIX_DESCRIPTION, accepts: fixAccepts },
     { url: `${PUBLIC_BASE_URL}/starter-kit`, description: KIT_DESCRIPTION, accepts: kitAccepts },
   ],
 };
@@ -315,6 +358,8 @@ app.get("/llms.txt", (c) => c.text(`# Agent-Ready Audit API (x402)
 
 - GET ${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/
   Price: ${PRICE_PER_CALL} USDC on Base (eip155:8453), x402 exact, no account or API key. Response: JSON with url, score (0-4), checks, report_markdown, generated_at.
+- GET ${PUBLIC_BASE_URL}/fix-pack?url=https://example.com/docs/
+  Price: ${FIX_PRICE} USDC on Base (eip155:8453), x402 exact, no account or API key. Response: JSON with url, score (0-4), checks, gaps, files (prefilled llms.txt, mcp-manifest.json, openapi.skeleton.json), verify_command, generated_at.
 - GET ${PUBLIC_BASE_URL}/starter-kit
   Price: ${KIT_PRICE} USDC on Base (eip155:8453), x402 exact. Response: JSON with filename, bytes, sha256 and zip_base64 (agent-ready-starter-kit.zip: llms.txt/OpenAPI/MCP templates + working x402 Worker paywall).
 
@@ -337,7 +382,7 @@ app.get("/openapi.json", (c) => c.json({
     version: "1.0.0",
     description: DESCRIPTION,
     contact: { name: "Caja Research Ops", email: "miprojt@gmail.com" },
-    "x-guidance": `Paid route uses x402 exact USDC on Base (eip155:8453), price ${PRICE_PER_CALL}, payTo ${PAY_TO}. No API key required.`,
+    "x-guidance": `Paid routes use x402 exact USDC on Base (eip155:8453): audit ${PRICE_PER_CALL}, fix-pack ${FIX_PRICE}, starter-kit ${KIT_PRICE}; payTo ${PAY_TO}. No API key required.`,
   },
   servers: [{ url: PUBLIC_BASE_URL }],
   paths: {
@@ -348,6 +393,18 @@ app.get("/openapi.json", (c) => c.json({
         parameters: [{ name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } }],
         responses: {
           200: { description: "Audit JSON including report_markdown", content: { "application/json": { schema: { type: "object" } } } },
+          400: { description: "Missing or invalid url" },
+          402: { description: "Payment required (x402 exact USDC on Base)" },
+        },
+      },
+    },
+    "/fix-pack": {
+      get: {
+        operationId: "agentReadyFixPack",
+        summary: "Buy the Agent-Ready Quick Fix Pack for one public URL (x402, 1 USDC on Base): checks, gaps, prefilled llms.txt + MCP manifest + OpenAPI 3.1 skeleton",
+        parameters: [{ name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } }],
+        responses: {
+          200: { description: "Fix pack JSON with checks, gaps and prefilled files", content: { "application/json": { schema: { type: "object" } } } },
           400: { description: "Missing or invalid url" },
           402: { description: "Payment required (x402 exact USDC on Base)" },
         },
@@ -366,6 +423,73 @@ app.get("/openapi.json", (c) => c.json({
     "/llms.txt": { get: { operationId: "llms", summary: "Service map for agents", responses: { 200: { description: "text/plain" } } } },
   },
 }));
+
+app.get("/fix-pack", async (c) => {
+  const target = cleanUrl(c.req.query("url"));
+  if (!target) return c.json({ error: "invalid_url" }, 400);
+  let data;
+  try {
+    const r = await c.env.CHECKER.fetch(`https://agent-ready-check.internal/?url=${encodeURIComponent(target)}`, {
+      headers: { "user-agent": "agent-ready-audit/1.0 (+https://miprojt-ui.github.io/agent-ready-audits/)" },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!r.ok) return c.json({ error: "checker_error", status: r.status }, 502);
+    data = await r.json();
+  } catch (e) {
+    return c.json({ error: "checker_unreachable", detail: String(e && e.message || e) }, 502);
+  }
+  if (data.error) return c.json({ error: "invalid_url", detail: data.error }, 400);
+  const u = new URL(data.url || target);
+  const origin = u.origin;
+  const host = u.hostname;
+  const checks = data.checks || {};
+  const gaps = [];
+  if (!checks.llms_txt?.pass) gaps.push("Publish /llms.txt (HTTP 200 plain text) that links docs, OpenAPI, MCP manifest and paid path.");
+  if (!checks.openapi?.pass) gaps.push("Publish a public /openapi.json (OpenAPI 3.1) describing at least one real route.");
+  if (!checks.mcp?.pass) gaps.push("Add an MCP endpoint (/mcp or /.well-known/mcp) or an MCP manifest linked from llms.txt.");
+  if (!checks.x402?.pass) gaps.push("Document one x402 / HTTP 402 pay-per-call route (USDC on Base) in llms.txt, openapi.json and docs.");
+  const llms = [
+    `# ${host}`,
+    "",
+    "> One sentence on what this API does and who it is for.",
+    "",
+    "## Machine-readable files",
+    `- OpenAPI 3.1: ${origin}/openapi.json`,
+    `- MCP manifest: ${origin}/.well-known/mcp.json`,
+    `- Paid calls (x402, USDC on Base): ${origin}/x402/<route>`,
+    "",
+    "## Docs",
+    `- ${data.url || target}`,
+    "",
+  ].join("\n");
+  const mcpManifest = {
+    name: host,
+    description: "One sentence on what these tools do.",
+    transport: "streamable-http",
+    url: `${origin}/mcp`,
+    tools: [{ name: "example_tool", description: "Replace with a real tool", inputSchema: { type: "object", properties: {} } }],
+  };
+  const openapiSkeleton = {
+    openapi: "3.1.0",
+    info: { title: `${host} API`, version: "1.0.0", description: "Replace with a one-line description of your API." },
+    servers: [{ url: origin }],
+    paths: { "/v1/items": { get: { operationId: "listItems", summary: "Replace with a real route", responses: { "200": { description: "OK", content: { "application/json": { schema: { type: "object" } } } } } } } },
+  };
+  return c.json({
+    product: "Agent-Ready Quick Fix Pack",
+    url: data.url || target,
+    origin,
+    score: data.score,
+    max: data.max,
+    checks,
+    gaps,
+    files: { "llms.txt": llms, "mcp-manifest.json": mcpManifest, "openapi.skeleton.json": openapiSkeleton },
+    verify_command: `curl -s 'https://agent-ready-check.x402-crypto-price.workers.dev/?url=${encodeURIComponent(data.url || target)}'`,
+    generated_at: new Date().toISOString(),
+    price_paid_usdc: FIX_PRICE.replace("$", ""),
+    delivered_by: "agent-ready-audit (x402)",
+  });
+});
 
 app.get("/starter-kit", async (c) => {
   if (!c.env || !c.env.KIT) return c.json({ error: "kit_storage_unavailable" }, 503);
