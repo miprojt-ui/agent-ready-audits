@@ -294,6 +294,7 @@ app.get("/openapi.json", (c) => c.json({
     title: "Agent-Ready Audit API (x402)",
     version: "1.0.0",
     description: DESCRIPTION,
+    contact: { name: "Caja Research Ops", email: "miprojt@gmail.com" },
     "x-guidance": `Paid route uses x402 exact USDC on Base (eip155:8453), price ${PRICE_PER_CALL}, payTo ${PAY_TO}. No API key required.`,
   },
   servers: [{ url: PUBLIC_BASE_URL }],
