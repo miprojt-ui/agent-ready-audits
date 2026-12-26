@@ -247,6 +247,15 @@ app.use(async (c, next) => {
   return c.json({ error: "facilitator_unavailable" }, 503);
 });
 
+const HANDORA_CLAIMS = [
+  "handora_claim_282f11d09f1ebb92b225e4b0118635ed",
+  "handora_claim_104a7c4adefad3b89370ae7c58fcaf54"
+];
+
+app.get("/.well-known/a2a-marketplace-claim.txt", (c) =>
+  c.text(HANDORA_CLAIMS.join("\n") + "\n", 200, { "content-type": "text/plain; charset=utf-8" }),
+);
+
 const VERIFY_402INDEX = "454c122c08b87233373f937b1867b003c8c5dcf3b3c14994ab7f69694092ae66";
 
 app.get("/.well-known/402index-verify.txt", (c) =>
