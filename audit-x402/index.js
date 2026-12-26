@@ -1,0 +1,339 @@
+// Agent-Ready Endpoint Audit — paid x402 endpoint (v1.1) (9 USDC on Base) that runs the live
+// Agent-Ready Check v4 and returns a written, paste-ready audit report for one public URL.
+import { Hono } from "hono";
+import { paymentMiddleware, x402ResourceServer } from "@x402/hono";
+import { HTTPFacilitatorClient } from "@x402/core/server";
+import { registerExactEvmScheme } from "@x402/evm/exact/server";
+import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
+
+const app = new Hono();
+
+const NETWORK = process.env.PAYMENT_NETWORK || "eip155:8453";
+const PAY_TO = process.env.PAY_TO;
+const PRICE_PER_CALL = process.env.PRICE_PER_CALL || "$9.00";
+const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || "https://agent-ready-audit.x402-crypto-price.workers.dev";
+const CHECKER_URL = process.env.CHECKER_URL || "https://agent-ready-check.x402-crypto-price.workers.dev/";
+const DESCRIPTION =
+  "Written Agent-Ready Endpoint Audit for one public URL: 0-4 live checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), concrete gaps, paste-ready snippets and re-run commands. Instant JSON report.";
+
+if (!PAY_TO) throw new Error("PAY_TO is required");
+
+const facilitator = new HTTPFacilitatorClient({
+  url: process.env.FACILITATOR_URL || "https://facilitator.payai.network",
+  timeoutMs: 25_000,
+});
+const resourceServer = new x402ResourceServer(facilitator);
+registerExactEvmScheme(resourceServer, { networks: [NETWORK] });
+
+const PAYMENT_OPTION = {
+  scheme: "exact",
+  price: PRICE_PER_CALL,
+  network: NETWORK,
+  payTo: PAY_TO,
+  maxTimeoutSeconds: 120,
+};
+
+let facilitatorInitialization;
+
+async function ensureFacilitator() {
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (!facilitatorInitialization) {
+      facilitatorInitialization = resourceServer.initialize().catch((error) => {
+        facilitatorInitialization = undefined;
+        throw error;
+      });
+    }
+    try {
+      await facilitatorInitialization;
+      return;
+    } catch (error) {
+      lastError = error;
+      facilitatorInitialization = undefined;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  throw lastError;
+}
+
+const paidMiddleware = paymentMiddleware(
+  {
+    "GET /audit": {
+      accepts: [PAYMENT_OPTION],
+      description: DESCRIPTION,
+      mimeType: "application/json",
+      extensions: {
+        ...declareDiscoveryExtension({
+          input: { url: "https://example.com/docs/" },
+          inputSchema: {
+            properties: { url: { type: "string", format: "uri", description: "Public http(s) URL or docs page to audit" } },
+            required: ["url"],
+          },
+          output: {
+            example: {
+              url: "https://example.com/docs/",
+              score: 2,
+              max: 4,
+              report_markdown: "# Agent-Ready Endpoint Audit — https://example.com/docs/ ...",
+              generated_at: "2026-12-26T00:00:00.000Z",
+            },
+            schema: { type: "object" },
+          },
+        }),
+      },
+    },
+  },
+  resourceServer,
+);
+
+function cleanUrl(raw) {
+  try {
+    const u = new URL(String(raw || ""));
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    const host = u.hostname.toLowerCase();
+    if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal") ||
+        /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.)/.test(host) || host.includes(":")) return null;
+    u.hash = "";
+    return u.href;
+  } catch { return null; }
+}
+
+function statusWord(pass) { return pass ? "PASS" : "FAIL"; }
+
+function buildReport(data, target) {
+  const c = data.checks || {};
+  const lines = [];
+  lines.push(`# Agent-Ready Endpoint Audit — ${data.url || target}`);
+  lines.push("");
+  lines.push(`Generated: ${new Date().toISOString()}  `);
+  lines.push(`Score: **${data.score}/${data.max}**  `);
+  lines.push(`Checked page: ${data.page?.url || data.url || target} (HTTP ${data.page?.status ?? "?"})`);
+  lines.push("");
+  lines.push("## Checks");
+  lines.push(`- llms.txt: **${statusWord(c.llms_txt?.pass)}**${c.llms_txt?.found_at ? ` (${c.llms_txt.found_at})` : c.llms_txt?.status ? ` (HTTP ${c.llms_txt.status})` : ""}`);
+  lines.push(`- public openapi.json: **${statusWord(c.openapi?.pass)}**${c.openapi?.found_at ? ` (${c.openapi.found_at})` : ""}`);
+  const mcpDetail = c.mcp?.endpoint ? `${c.mcp.endpoint} ${c.mcp.status || ""}`.trim()
+    : c.mcp?.evidence === "llms.txt" ? "mentioned in llms.txt"
+    : c.mcp?.evidence === "page" ? "mentioned on the page"
+    : c.mcp?.evidence ? String(c.mcp.evidence) : "not found";
+  lines.push(`- MCP endpoint/manifest: **${statusWord(c.mcp?.pass)}** (${mcpDetail})`);
+  const xDetail = c.x402?.evidence ? String(c.x402.evidence) : "not found";
+  lines.push(`- x402 / HTTP 402 mention: **${statusWord(c.x402?.pass)}** (${xDetail})`);
+  const deep = data.page?.links_checked || [];
+  if (deep.length) {
+    lines.push("");
+    lines.push("Links inspected one level deeper:");
+    for (const d of deep) lines.push(`- ${d.url} (HTTP ${d.status})`);
+  }
+  lines.push("");
+  lines.push("## Gaps and paste-ready fixes");
+  let n = 0;
+  if (!c.llms_txt?.pass) {
+    n += 1;
+    lines.push(`### ${n}. Publish llms.txt at /llms.txt`);
+    lines.push("Serve a short plain-text file at `https://<your-domain>/llms.txt` that points to your docs, schema, MCP manifest and paid path:");
+    lines.push("```text");
+    lines.push("# Example API");
+    lines.push("");
+    lines.push("> One sentence on what this API does and who it is for.");
+    lines.push("");
+    lines.push("## Docs and machine-readable files");
+    lines.push("- OpenAPI 3.1: https://api.example.com/openapi.json");
+    lines.push("- MCP manifest: https://api.example.com/.well-known/mcp.json");
+    lines.push("- Paid calls (x402, USDC on Base): https://api.example.com/x402/<route>");
+    lines.push("");
+    lines.push("## Core routes");
+    lines.push("- GET /v1/items — list items (JSON)");
+    lines.push("```");
+  }
+  if (!c.openapi?.pass) {
+    n += 1;
+    lines.push(`### ${n}. Publish a public openapi.json`);
+    lines.push("Expose a valid OpenAPI 3.1 document at `/openapi.json` (no auth) with at least one real path:");
+    lines.push("```json");
+    lines.push(JSON.stringify({
+      openapi: "3.1.0",
+      info: { title: "Example API", version: "1.0.0", description: "One line on what this API does." },
+      servers: [{ url: "https://api.example.com" }],
+      paths: { "/v1/items": { get: { operationId: "listItems", summary: "List items", responses: { "200": { description: "OK", content: { "application/json": { schema: { type: "object" } } } } } } } },
+    }, null, 2));
+    lines.push("```");
+  }
+  if (!c.mcp?.pass) {
+    n += 1;
+    lines.push(`### ${n}. Add an MCP endpoint or manifest`);
+    lines.push("Publish a public MCP manifest and mention it in llms.txt (and optionally serve Streamable HTTP at /mcp):");
+    lines.push("```json");
+    lines.push(JSON.stringify({
+      name: "example-api",
+      description: "One sentence on what the tools do.",
+      transport: "streamable-http",
+      url: "https://api.example.com/mcp",
+      tools: [{ name: "list_items", description: "List items", inputSchema: { type: "object", properties: {} } }],
+    }, null, 2));
+    lines.push("```");
+  }
+  if (!c.x402?.pass) {
+    n += 1;
+    lines.push(`### ${n}. Document an x402 / HTTP 402 pay-per-call path`);
+    lines.push("For low-volume agent calls, document one route that answers HTTP 402 Payment Required with x402 terms (USDC on Base), e.g. `GET /x402/quote` for 0.01 USDC, and link it from llms.txt, openapi.json and the docs.");
+  }
+  if (n === 0) {
+    lines.push("All four checks pass. Keep the files current, re-run the checker after changes, and add an x402 pay-per-call route where low-volume agent usage makes sense.");
+  }
+  lines.push("");
+  lines.push("## Re-run this audit");
+  lines.push("```bash");
+  lines.push(`curl -s 'https://agent-ready-check.x402-crypto-price.workers.dev/?url=${encodeURIComponent(data.url || target)}'`);
+  lines.push("```");
+  lines.push("");
+  lines.push("Generated from live HTTP checks at purchase time by the Agent-Ready stack (caja-402 / Caja Research Ops). Re-run after changes; this is a heuristic checklist, not a security review.");
+  return lines.join("\n");
+}
+
+app.use(async (c, next) => {
+  if (c.req.path === "/audit") {
+    const target = cleanUrl(c.req.query("url"));
+    if (!target) {
+      return c.json({ error: "invalid_url", message: "Pass ?url=https://public-api.example.com or https://example.com/docs/ (public http(s) URLs only)." }, 400);
+    }
+    try {
+      await ensureFacilitator();
+    } catch (error) {
+      return c.json({ error: "facilitator_unavailable", message: "Payment facilitator did not answer; retry in a few seconds." }, 503);
+    }
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        return await paidMiddleware(c, next);
+      } catch (error) {
+        if (attempt === 2) {
+          return c.json({ error: "facilitator_unavailable", message: "Payment facilitator did not answer; retry in a few seconds." }, 503);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 800));
+      }
+    }
+  }
+  return paidMiddleware(c, next);
+});
+
+app.get("/", (c) => c.json({
+  service: "agent-ready-audit",
+  description: DESCRIPTION,
+  price: PRICE_PER_CALL,
+  network: NETWORK,
+  payTo: PAY_TO,
+  paidEndpoints: {
+    audit: { path: "/audit", query: { url: "public http(s) URL or docs page" }, price: PRICE_PER_CALL, delivery: "instant JSON + markdown report" },
+  },
+  freeChecker: { url: CHECKER_URL, docs: "https://miprojt-ui.github.io/agent-ready-audits/#checker" },
+  discovery: ["/.well-known/x402", "/openapi.json", "/llms.txt"],
+}));
+
+app.get("/health", (c) => c.json({ ok: true, service: "agent-ready-audit", price: PRICE_PER_CALL }));
+
+const discoveryAccepts = [{
+  scheme: "exact",
+  network: NETWORK,
+  amount: (Number(PRICE_PER_CALL.replace("$", "")) * 1_000_000).toString(),
+  asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  payTo: PAY_TO,
+  maxTimeoutSeconds: 120,
+  extra: { name: "USD Coin", version: "2" },
+}];
+
+const discoveryManifest = {
+  x402Version: 2,
+  resource: `${PUBLIC_BASE_URL}/audit`,
+  method: "GET",
+  description: DESCRIPTION,
+  mimeType: "application/json",
+  accepts: discoveryAccepts,
+  resources: [
+    { url: `${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/`, description: DESCRIPTION, accepts: discoveryAccepts },
+  ],
+};
+
+for (const path of ["/.well-known/x402", "/.well-known/x402.json"]) {
+  app.get(path, (c) => c.json(discoveryManifest));
+}
+
+app.get("/llms.txt", (c) => c.text(`# Agent-Ready Audit API (x402)
+
+> Paid written audit for one public URL: 0-4 checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), concrete gaps, paste-ready snippets and re-run commands.
+
+## Endpoint
+
+- GET ${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/
+- Price: ${PRICE_PER_CALL} USDC on Base (eip155:8453), paid with x402 exact scheme, no account or API key.
+- Response: JSON with url, score (0-4), checks, report_markdown, generated_at.
+
+## Free alternative
+
+- Free instant checker (no payment): ${CHECKER_URL}?url=https://example.com/docs/
+- Landing and offers: https://miprojt-ui.github.io/agent-ready-audits/
+- Source and reproducible audits: https://github.com/miprojt-ui/agent-ready-audits
+
+## Discovery
+
+- OpenAPI 3.1: ${PUBLIC_BASE_URL}/openapi.json
+- x402 manifest: ${PUBLIC_BASE_URL}/.well-known/x402
+`, 200, { "content-type": "text/plain; charset=utf-8" }));
+
+app.get("/openapi.json", (c) => c.json({
+  openapi: "3.1.0",
+  info: {
+    title: "Agent-Ready Audit API (x402)",
+    version: "1.0.0",
+    description: DESCRIPTION,
+    "x-guidance": `Paid route uses x402 exact USDC on Base (eip155:8453), price ${PRICE_PER_CALL}, payTo ${PAY_TO}. No API key required.`,
+  },
+  servers: [{ url: PUBLIC_BASE_URL }],
+  paths: {
+    "/audit": {
+      get: {
+        operationId: "agentReadyAudit",
+        summary: "Buy a written agent-readiness audit for one public URL (x402, 9 USDC on Base)",
+        parameters: [{ name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } }],
+        responses: {
+          200: { description: "Audit JSON including report_markdown", content: { "application/json": { schema: { type: "object" } } } },
+          400: { description: "Missing or invalid url" },
+          402: { description: "Payment required (x402 exact USDC on Base)" },
+        },
+      },
+    },
+    "/llms.txt": { get: { operationId: "llms", summary: "Service map for agents", responses: { 200: { description: "text/plain" } } } },
+  },
+}));
+
+app.get("/audit", async (c) => {
+  const target = cleanUrl(c.req.query("url"));
+  if (!target) return c.json({ error: "invalid_url" }, 400);
+  let data;
+  try {
+    const r = await fetch(`${CHECKER_URL}?url=${encodeURIComponent(target)}`, {
+      headers: { "user-agent": "agent-ready-audit/1.0 (+https://miprojt-ui.github.io/agent-ready-audits/)" },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!r.ok) return c.json({ error: "checker_error", status: r.status }, 502);
+    data = await r.json();
+  } catch (e) {
+    return c.json({ error: "checker_unreachable", detail: String(e && e.message || e) }, 502);
+  }
+  if (data.error) return c.json({ error: "invalid_url", detail: data.error }, 400);
+  const report = buildReport(data, target);
+  return c.json({
+    url: data.url || target,
+    score: data.score,
+    max: data.max,
+    checks: data.checks,
+    page: data.page,
+    report_markdown: report,
+    generated_at: new Date().toISOString(),
+    price_paid_usdc: PRICE_PER_CALL.replace("$", ""),
+    delivered_by: "agent-ready-audit (x402)",
+  });
+});
+
+export default app;
+
+export { buildReport, cleanUrl };
