@@ -289,7 +289,8 @@ app.use(async (c, next) => {
 const HANDORA_CLAIMS = [
   "handora_claim_282f11d09f1ebb92b225e4b0118635ed",
   "handora_claim_104a7c4adefad3b89370ae7c58fcaf54",
-  "handora_claim_18ab21426e03183b858b3ea311474025"
+  "handora_claim_18ab21426e03183b858b3ea311474025",
+  "handora_claim_cbc69430b960c4f60b6a77c79b091b0f"
 ];
 
 app.get("/.well-known/a2a-marketplace-claim.txt", (c) =>
