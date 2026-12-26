@@ -9,5 +9,5 @@ Paid, instant version of the Agent-Ready Endpoint Audit. It calls the live free 
 - **Free discovery/meta:** `/`, `/llms.txt`, `/openapi.json`, `/.well-known/x402`, `/health`.
 - **Price env:** `PRICE_PER_CALL` in `wrangler.toml` (default `$9.00`).
 - **Deploy:** `XDG_CONFIG_HOME=/home/wn/agente-ingresos/credentials/xdg ./node_modules/.bin/wrangler deploy` (node_modules is a symlink to `../x402-gas-aggregator/node_modules`).
-- **Note:** the first request right after a deploy can hit a cold-start facilitator initialization error; send one warm-up request after deploying and retry if needed.
+- **Note:** facilitator initialization is done once per isolate with retries (`syncFacilitatorOnStart=false`); the first request after deploy now returns 402 directly.
 - **Related:** free checker `agent-ready-check` worker; landing https://miprojt-ui.github.io/agent-ready-audits/ (the $9 card links here).

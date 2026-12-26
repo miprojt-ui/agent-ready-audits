@@ -84,6 +84,9 @@ const paidMiddleware = paymentMiddleware(
     },
   },
   resourceServer,
+  undefined,
+  undefined,
+  false,
 );
 
 function cleanUrl(raw) {
