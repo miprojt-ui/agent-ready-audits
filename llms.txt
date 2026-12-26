@@ -21,6 +21,7 @@
 ## Offers (x402 / USDC on Base)
 
 - Endpoint Audit, $9 / 24h: 3 reproducible gaps + paste-ready llms.txt, OpenAPI 3.1 and MCP snippets.
+- Quick Fix Pack, $1 instant via x402: 0-4 checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI 3.1 skeleton for your origin (GET https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=<public-url>).
 - Agent-Ready Starter Kit, $19: templates + a working x402 USDC-on-Base Cloudflare Worker paywall.
 - Launch Pack, $49 / 72h: audit + drop-in files + working x402 route + directory submissions + verification report.
 - Order: https://miprojt-ui.github.io/agent-ready-audits/#services

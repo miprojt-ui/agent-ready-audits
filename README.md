@@ -67,6 +67,8 @@ Offer (three sizes, fixed scope, USDC on Base, no KYC):
 
 - **Agent-Ready Launch Pack — $49, 72h** — audit + drop-in llms.txt/OpenAPI/MCP artifacts + working x402 USDC-on-Base path for one route + directory submissions + verification report.
   Order: https://speedbot.dev/services/service_e8821cbfd7344ca3858b9f49cd5112fe · https://ugig.net/gigs/b3837fe3-1c98-4437-918f-0037387fe328
+- **Agent-Ready Quick Fix Pack — $1 instant via x402** — 0-4 live checks, gaps + prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton for your origin.
+  Order: https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=https://example.com/docs/
 - **Agent-Ready Endpoint Audit — $9, 24h** — three concrete reproducible gaps + paste-ready llms.txt/OpenAPI/MCP snippets + verification checklist.
   Order: https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f · https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f
 - **Agent-Ready Starter Kit — $19** — llms.txt / OpenAPI 3.1 / MCP manifest templates + a working x402 USDC-on-Base Worker paywall.

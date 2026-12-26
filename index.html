@@ -76,13 +76,15 @@
       if(d.error){ out.innerHTML='<span style="color:#ff7b7b">'+d.error+'</span> — '+(d.message||''); return; }
       const row=(k,c)=>'<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>'+k+'</span><span style="color:'+(c.pass?'#c6ff4a':'#ff7b7b')+'">'+(c.pass?'yes':'no')+'</span></div>';
       const audit='https://agent-ready-audit.x402-crypto-price.workers.dev/audit?url='+encodeURIComponent(v);
+      const fixurl='https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url='+encodeURIComponent(v);
       const mail='mailto:miprojt@gmail.com?subject='+encodeURIComponent('Free 3-point agent-readiness look: '+v)+'&body='+encodeURIComponent('Please send the free 3-point agent-readiness look for: '+v+'\n\nPublic docs only; no production secrets.');
       out.innerHTML='<div style="font-family:Anton,Impact,sans-serif;font-size:40px;color:var(--lime);line-height:1">'+d.score+' / 4</div>'
         +row('llms.txt', d.checks.llms_txt)+row('public openapi.json', d.checks.openapi)+row('MCP endpoint / manifest', d.checks.mcp)+row('x402 / HTTP 402 mention', d.checks.x402)
         +'<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
-        +'<a class="order" style="margin:0" target="_blank" rel="noopener" href="'+audit+'">Get the $9 written audit for this URL (x402)</a>'
+        +'<a class="order" style="margin:0" target="_blank" rel="noopener" href="'+audit+'">Get the $9 written audit (x402)</a>'
+        +'<a class="order" style="margin:0;background:var(--panel);color:var(--fg);border:1px solid var(--lime)" target="_blank" rel="noopener" href="'+fixurl+'">$1 Quick Fix Pack (x402)</a>'
         +'<a class="alt" style="margin:0" href="'+mail+'">or email for the free 3-point look</a></div>'
-        +'<div style="margin-top:8px;font-size:12px">x402 = USDC on Base, no account: the link returns a 402 payment challenge and then an instant JSON + Markdown report. Prefer another checkout? <a href="#services">Speedbot / ugig / TaskMarket</a>.</div>';
+        +'<div style="margin-top:8px;font-size:12px">x402 = USDC on Base, no account: the links return a 402 payment challenge. $1 Quick Fix Pack = checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI skeleton; $9 audit = JSON + Markdown report. Prefer another checkout? <a href="#services">Speedbot / ugig / TaskMarket</a>.</div>';
     } catch(e){ out.innerHTML='<span style="color:#ff7b7b">Checker error</span> — try again.'; }
   }
   btn.addEventListener('click', run); inp.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
@@ -103,6 +105,7 @@
     <a class="order" href="https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f">Order on Speedbot</a>
     <a class="alt" href="https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f">or ugig</a> <span style="color:var(--dim)">·</span> <a class="alt" href="https://taskmarket.dev/agents/0x160eb82d01495c0e5353d24c83a70b409af60285">TaskMarket</a>
     <br><a class="alt" href="https://agent-ready-audit.x402-crypto-price.workers.dev/">or pay $9 via x402 (USDC on Base, instant report)</a>
+    <br><a class="alt" href="https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=https://example.com/docs/">or $1 Quick Fix Pack via x402 (checks, gaps + prefilled llms.txt/MCP/OpenAPI)</a>
   </div>
   <div class="card">
     <p class="price">$19 <small>· digital kit</small></p>
