@@ -219,6 +219,12 @@ app.use(async (c, next) => {
   return paidMiddleware(c, next);
 });
 
+const VERIFY_402INDEX = "454c122c08b87233373f937b1867b003c8c5dcf3b3c14994ab7f69694092ae66";
+
+app.get("/.well-known/402index-verify.txt", (c) =>
+  c.text(VERIFY_402INDEX, 200, { "content-type": "text/plain; charset=utf-8" }),
+);
+
 app.get("/", (c) => c.json({
   service: "agent-ready-audit",
   description: DESCRIPTION,
