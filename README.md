@@ -10,6 +10,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - **Official MCP Registry:** `io.github.miprojt-ui/agent-ready-check` (v1.0.0)
 - **Glama connector:** [![Agent-Ready Check MCP connector](https://glama.ai/mcp/connectors/io.github.miprojt-ui/agent-ready-check/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.miprojt-ui/agent-ready-check)
 - **llms.txt / openapi.json:** https://miprojt-ui.github.io/agent-ready-audits/llms.txt · https://miprojt-ui.github.io/agent-ready-audits/openapi.json
+- **Paid x402 audit ($9 USDC on Base, instant report):** `GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit?url=<public-url>` (402 terms; returns JSON + `report_markdown`). Info: https://agent-ready-audit.x402-crypto-price.workers.dev/
 - **Live proof (2026-12-25):** an external AI agent paid for an Agent-Ready Check via our Quiet Bill shop (Poidh #1633): https://github.com/miprojt-ui/quietbill-shop
 
 - [Streamflow](streamflow.md)
