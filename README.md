@@ -8,6 +8,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - **API (GET JSON):** `https://agent-ready-check.x402-crypto-price.workers.dev/?url=https://example.com/docs/` (keeps the path and follows up to 3 links one level deeper)
 - **MCP (Streamable HTTP, JSON-RPC):** `https://agent-ready-check.x402-crypto-price.workers.dev/mcp` — tool `agent_ready_check({"url": "..."})`
 - **Official MCP Registry:** `io.github.miprojt-ui/agent-ready-check` (v1.0.0)
+- **mcpservers.org (approved 2026-12-26):** https://mcpservers.org/servers/miprojt-ui/agent-ready-audits
 - **Glama connector:** [![Agent-Ready Check MCP connector](https://glama.ai/mcp/connectors/io.github.miprojt-ui/agent-ready-check/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.miprojt-ui/agent-ready-check)
 - **llms.txt / openapi.json:** https://miprojt-ui.github.io/agent-ready-audits/llms.txt · https://miprojt-ui.github.io/agent-ready-audits/openapi.json
 - **Paid x402 audit ($9 USDC on Base, instant report):** `GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit?url=<public-url>` (402 terms; returns JSON + `report_markdown`). Info: https://agent-ready-audit.x402-crypto-price.workers.dev/
