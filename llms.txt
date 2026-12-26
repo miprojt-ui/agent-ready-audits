@@ -12,6 +12,12 @@
 - Official MCP Registry: io.github.miprojt-ui/agent-ready-check (v1.0.0)
 - Checker llms.txt: https://agent-ready-check.x402-crypto-price.workers.dev/llms.txt
 
+## Free skills (local check)
+
+- Agensi (live 2026-12-26): https://www.agensi.io/skills/agent-ready-check-for-apis
+- ClawHub / OpenClaw: https://clawhub.ai/miprojt-ui/skills/agent-ready-check
+- Runs locally with a Python 3.8+ standard-library script: checks /llms.txt, a public OpenAPI file, an MCP endpoint/manifest and an x402/HTTP 402 mention, then prints a 0-4 score with PASS/FAIL evidence and the top gaps.
+
 ## Offers (x402 / USDC on Base)
 
 - Endpoint Audit, $9 / 24h: 3 reproducible gaps + paste-ready llms.txt, OpenAPI 3.1 and MCP snippets.
