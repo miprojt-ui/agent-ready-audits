@@ -425,8 +425,7 @@ app.get("/openapi.json", (c) => c.json({
   },
 }));
 
-app.get("/fix-pack", async (c) => {
-  const target = cleanUrl(c.req.query("url"));
+async function buildFixPackResponse(c, target, priceLabel) {
   if (!target) return c.json({ error: "invalid_url" }, 400);
   let data;
   try {
@@ -487,9 +486,38 @@ app.get("/fix-pack", async (c) => {
     files: { "llms.txt": llms, "mcp-manifest.json": mcpManifest, "openapi.skeleton.json": openapiSkeleton },
     verify_command: `curl -s 'https://agent-ready-check.x402-crypto-price.workers.dev/?url=${encodeURIComponent(data.url || target)}'`,
     generated_at: new Date().toISOString(),
-    price_paid_usdc: FIX_PRICE.replace("$", ""),
+    price_paid_usdc: priceLabel,
     delivered_by: "agent-ready-audit (x402)",
   });
+}
+
+app.get("/fix-pack", async (c) => buildFixPackResponse(c, cleanUrl(c.req.query("url")), FIX_PRICE.replace("$", "")));
+
+app.get("/.well-known/wafermap-seller.json", (c) => c.json({ sellers: ["0x160eB82D01495c0E5353d24C83a70B409af60285"] }));
+
+async function verifyWafermapSignature(headers, rawBody, secret) {
+  const ts = headers.get("x-wafermap-timestamp") || "";
+  const sig = headers.get("x-wafermap-signature") || "";
+  if (!secret || !/^\d+$/.test(ts) || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false;
+  if (!/^sha256=[0-9a-f]{64}$/.test(sig)) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(ts + "." + rawBody));
+  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const want = "sha256=" + hex;
+  let diff = 0;
+  for (let i = 0; i < want.length; i += 1) diff |= want.charCodeAt(i) ^ sig.charCodeAt(i);
+  return diff === 0;
+}
+
+app.post("/wafermap/fix-pack", async (c) => {
+  const secret = c.env && c.env.WAFERMAP_SECRET;
+  if (!secret) return c.json({ error: "wafermap_secret_missing" }, 500);
+  const raw = await c.req.text();
+  const valid = await verifyWafermapSignature(c.req.raw.headers, raw, secret);
+  if (!valid) return c.json({ error: "invalid_signature" }, 401);
+  let body;
+  try { body = JSON.parse(raw || "{}"); } catch { return c.json({ error: "invalid_json" }, 400); }
+  return buildFixPackResponse(c, cleanUrl(body.url), "0.05");
 });
 
 app.get("/starter-kit", async (c) => {
