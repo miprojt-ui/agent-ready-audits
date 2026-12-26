@@ -35,6 +35,7 @@ Score 0-4 and one object per check (llms_txt, openapi, mcp, x402). \`found_at\`,
 
 - Free, no auth, no data stored. Example: GET /?url=https://polygon.io returns 4/4.
 - Paid written fixes (Endpoint Audit $9 / 24h, Starter Kit $19, Launch Pack $49 / 72h, USDC on Base, no KYC): ${SITE}
+- Instant x402 audit ($9 USDC on Base via x402 exact, no account): https://agent-ready-audit.x402-crypto-price.workers.dev/audit?url=<public-url>
 - Source and public audits: https://github.com/miprojt-ui/agent-ready-audits
 `;
 
@@ -406,6 +407,7 @@ function formatSummary(d) {
   const lc = d.page?.links_checked || [];
   if (lc.length) lines.push("Looked one link deeper: " + lc.map((x) => x.url.replace(/^https?:\/\//, "").slice(0, 70) + ` (${x.status})`).join(", "));
   lines.push(`Details & paid fixes: ${SITE}`);
+  lines.push(`Instant x402 audit ($9 USDC on Base, no account): https://agent-ready-audit.x402-crypto-price.workers.dev/audit?url=${encodeURIComponent(d.url)}`);
   return lines.join("\n");
 }
 
