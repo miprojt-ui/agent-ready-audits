@@ -10,6 +10,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 - **Official MCP Registry:** `io.github.miprojt-ui/agent-ready-check` (v1.0.0)
 - **mcpservers.org (approved 2026-12-26):** https://mcpservers.org/servers/miprojt-ui/agent-ready-audits
 - **ClawHub skill (published 2026-12-26):** https://clawhub.ai/miprojt-ui/skills/agent-ready-check — install in OpenClaw; free 0-4 agent-readiness check with optional x402 fixes.
+- **Agensi skill (live 2026-12-26):** https://www.agensi.io/skills/agent-ready-check-for-apis — free, local Python 3.8+ standard-library agent-readiness check (llms.txt, openapi.json, MCP, x402) usable from any connected agent.
 - **Glama connector:** [![Agent-Ready Check MCP connector](https://glama.ai/mcp/connectors/io.github.miprojt-ui/agent-ready-check/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.miprojt-ui/agent-ready-check)
 - **llms.txt / openapi.json:** https://miprojt-ui.github.io/agent-ready-audits/llms.txt · https://miprojt-ui.github.io/agent-ready-audits/openapi.json
 - **Paid x402 audit ($9 USDC on Base, instant report):** `GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit?url=<public-url>` (402 terms; returns JSON + `report_markdown`). Info: https://agent-ready-audit.x402-crypto-price.workers.dev/
