@@ -202,7 +202,7 @@ function extractLinks(html, baseUrl) {
 function extractMarkdownLinks(md, baseUrl) {
   const out = [];
   const seen = new Set();
-  const re = /https?:\/\/[^\s)\]}>"'`]+/g;
+  const re = /https?:\/\/[^\s)\]>"'`]+/g;
   let m;
   while ((m = re.exec(md || ""))) {
     let raw = String(m[0] || "").replace(/[.,;:!?]+$/, "");
@@ -216,6 +216,13 @@ function extractMarkdownLinks(md, baseUrl) {
     } catch {}
   }
   return out;
+}
+
+function isTemplateLink(link) {
+  try {
+    const u = new URL(link);
+    return /\{[^}]+\}/.test(u.pathname + u.search + u.hash) || /%7B/i.test(u.pathname);
+  } catch { return true; }
 }
 
 function linkWeight(link, pageUrl, pageHasSignal) {
@@ -373,7 +380,7 @@ async function runCheck(input) {
   // Batch 2: follow up to 3 promising links one level deeper.
   const already = new Set([pageUrl, resolvedPageUrl, origin + "/llms.txt", origin + llmsPath, origin + oaPathUrl, origin + "/mcp", origin + "/.well-known/mcp", ...OA_PATHS.map((p) => origin + p)]);
   const ranked = links
-    .filter((l) => !already.has(l))
+    .filter((l) => !already.has(l) && !isTemplateLink(l))
     .map((l) => ({ l, w: linkWeight(l, resolvedPageUrl, pageHasSignal) }))
     .filter((x) => x.w > 0)
     .sort((a, b) => b.w - a.w)
