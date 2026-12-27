@@ -62,6 +62,7 @@ Score = one point each for a public `llms.txt`, a public `openapi.json`, an offi
 - twilio.com — 2/4 (llms.txt, MCP mention; no public openapi.json found at probed paths)
 - openweathermap.org — 2/4 (llms.txt, MCP mention; no public openapi.json found)
 - Try it: https://miprojt-ui.github.io/agent-ready-audits/#checker (free, 4 checks)
+- Live README badge: `[![Agent-Ready 4/4](https://agent-ready-check.x402-crypto-price.workers.dev/badge.svg?url=https://your.api)](https://agent-ready-check.x402-crypto-price.workers.dev/?url=https://your.api)`
 
 Offer (three sizes, fixed scope, USDC on Base, no KYC):
 
