@@ -382,6 +382,23 @@ for (const path of ["/.well-known/x402", "/.well-known/x402.json"]) {
   app.get(path, (c) => c.json(discoveryManifest));
 }
 
+app.get("/sample", (c) => c.json({
+  product: "Agent-Ready Instant Audit — free sample",
+  url: "https://wakediff.io/",
+  score: 2,
+  max: 4,
+  checks: {
+    llms_txt: { pass: true, found_at: "/llms.txt" },
+    openapi: { pass: true, found_at: "/openapi.json" },
+    mcp: { pass: false, evidence: "documented_only" },
+    x402: { pass: false, evidence: null },
+  },
+  gaps: ["Add an MCP endpoint (/mcp with JSON-RPC initialize) or a JSON manifest at /.well-known/mcp, linked from llms.txt.", "Document one x402 / HTTP 402 pay-per-call route (USDC on Base) in llms.txt, openapi.json and docs."],
+  report_markdown: "# Agent-Ready Endpoint Audit — https://wakediff.io/\n\nScore: **2/4**\n- llms.txt: PASS\n- public openapi.json: PASS\n- MCP endpoint/manifest: FAIL (documented only)\n- x402 / HTTP 402: FAIL\n\n## Fixes\n1. Publish /.well-known/mcp.json and link it from llms.txt.\n2. Add one x402 route and document it in llms.txt + openapi.json.\n\nFull paid report: GET /audit-instant?url=https://wakediff.io/\n",
+  note: "Free fixed sample based on public pages checked earlier. Buy the live instant report for your own URL for $0.05 via x402: /audit-instant?url=<public URL>.",
+  generated_at: new Date().toISOString(),
+}));
+
 app.get("/llms.txt", (c) => c.text(`# Agent-Ready Audit API (x402)
 
 > Paid written audit for one public URL: 0-4 checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), concrete gaps, paste-ready snippets and re-run commands.
