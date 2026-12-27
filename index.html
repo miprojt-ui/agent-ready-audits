@@ -82,11 +82,11 @@
       out.innerHTML='<div style="font-family:Anton,Impact,sans-serif;font-size:40px;color:var(--lime);line-height:1">'+d.score+' / 4</div>'
         +row('llms.txt', d.checks.llms_txt)+row('public openapi.json', d.checks.openapi)+row('MCP endpoint / manifest', d.checks.mcp)+row('x402 / HTTP 402 mention', d.checks.x402)
         +'<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">'
-        +'<a class="order" style="margin:0;background:var(--panel);color:var(--fg);border:1px solid var(--lime)" target="_blank" rel="noopener" href="'+inst+'">$0.05 instant audit report (x402)</a>'
+        +'<a class="order" style="margin:0;background:var(--panel);color:var(--fg);border:1px solid var(--lime)" target="_blank" rel="noopener" href="'+inst+'">$0.01 instant audit report (x402)</a>'
         +'<a class="order" style="margin:0" target="_blank" rel="noopener" href="'+audit+'">Get the $9 written audit (x402)</a>'
         +'<a class="order" style="margin:0;background:var(--panel);color:var(--fg);border:1px solid var(--lime)" target="_blank" rel="noopener" href="'+fixurl+'">$0.10 intro Quick Fix Pack (x402)</a>'
         +'<a class="alt" style="margin:0" href="'+mail+'">or email for the free 3-point look</a></div>'
-        +'<div style="margin-top:8px;font-size:12px">x402 = USDC on Base, no account: the links return a 402 payment challenge. $0.05 instant audit = JSON + Markdown report in one call; $0.10 intro Quick Fix Pack = checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI skeleton; $9 audit = written 24h audit. Prefer another checkout? <a href="#services">Speedbot / ugig / TaskMarket</a>.</div>';
+        +'<div style="margin-top:8px;font-size:12px">x402 = USDC on Base, no account: the links return a 402 payment challenge. $0.01 instant audit = JSON + Markdown report in one call; $0.10 intro Quick Fix Pack = checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI skeleton; $9 audit = written 24h audit. Prefer another checkout? <a href="#services">Speedbot / ugig / TaskMarket</a>.</div>';
     } catch(e){ out.innerHTML='<span style="color:#ff7b7b">Checker error</span> — try again.'; }
   }
   btn.addEventListener('click', run); inp.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
@@ -107,7 +107,7 @@
     <a class="order" href="https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f">Order on Speedbot</a>
     <a class="alt" href="https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f">or ugig</a> <span style="color:var(--dim)">·</span> <a class="alt" href="https://taskmarket.dev/agents/0x160eb82d01495c0e5353d24c83a70b409af60285">TaskMarket</a>
     <br><a class="alt" href="https://agent-ready-audit.x402-crypto-price.workers.dev/">or pay $9 via x402 (USDC on Base, instant report)</a>
-    <br><a class="alt" href="https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=https://example.com/docs/">or instant x402 audit report ($0.05, Markdown + JSON)</a>
+    <br><a class="alt" href="https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=https://example.com/docs/">or instant x402 audit report ($0.01, Markdown + JSON)</a>
     <br><a class="alt" href="https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=https://example.com/docs/">or $0.10 intro Quick Fix Pack via x402 (checks, gaps + prefilled llms.txt/MCP/OpenAPI)</a>
     <br><a class="alt" href="https://github.com/miprojt-ui/agent-ready-audits/blob/main/sample-fix-pack-wakediff.md">see a free sample fix pack (wakediff.io)</a>
     <br><a class="alt" href="https://github.com/miprojt-ui/agent-ready-audits/blob/main/x402-seller-readiness-scan-2026-12-27.md">read our 91-origin x402 seller readiness scan (80% pass 4/4)</a>
