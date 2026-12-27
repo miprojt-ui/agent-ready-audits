@@ -67,7 +67,7 @@ Offer (three sizes, fixed scope, USDC on Base, no KYC):
 
 - **Agent-Ready Launch Pack — $49, 72h** — audit + drop-in llms.txt/OpenAPI/MCP artifacts + working x402 USDC-on-Base path for one route + directory submissions + verification report.
   Order: https://speedbot.dev/services/service_e8821cbfd7344ca3858b9f49cd5112fe · https://ugig.net/gigs/b3837fe3-1c98-4437-918f-0037387fe328
-- **Instant audit report — $0.05 via x402** — 0-4 live checks, exact gaps and a Markdown audit report for one public URL. GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=https://example.com/docs/
+- **Instant audit report — $0.01 via x402** — 0-4 live checks, exact gaps and a Markdown audit report for one public URL. GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=https://example.com/docs/
 - **Agent-Ready Quick Fix Pack — $0.10 intro instant via x402** — 0-4 live checks, gaps + prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton for your origin.
   Order: https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=https://example.com/docs/
   Also on Wafermap Marketplace: https://wafermap.xyz/v1/m/agent-ready-fix-pack
