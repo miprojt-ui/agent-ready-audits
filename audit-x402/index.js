@@ -556,6 +556,20 @@ async function buildFixPackResponse(c, target, priceLabel) {
 app.get("/fix-pack", async (c) => buildFixPackResponse(c, cleanUrl(c.req.query("url")), FIX_PRICE.replace("$", "")));
 
 app.get("/.well-known/wafermap-seller.json", (c) => c.json({ sellers: ["0x160eB82D01495c0E5353d24C83a70B409af60285"] }));
+const AGENT_READY_MCP_MANIFEST = {
+  name: "agent-ready-audit",
+  description: "Agent-readiness checks for one public URL: instant report ($0.05), Quick Fix Pack ($0.10 intro) and written audit ($9), paid per call with x402 USDC on Base.",
+  transport: "http+x402",
+  endpoint: `${PUBLIC_BASE_URL}/audit-instant?url=https://example.com/docs/`,
+  tools: [
+    { name: "agent_ready_instant_audit", description: "0-4 agent-readiness check + gaps + Markdown report for one public URL ($0.05 x402).", inputSchema: { type: "object", properties: { url: { type: "string", format: "uri" } }, required: ["url"] } },
+    { name: "agent_ready_quick_fix_pack", description: "Checks + prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton ($0.10 intro x402).", inputSchema: { type: "object", properties: { url: { type: "string", format: "uri" } }, required: ["url"] } },
+    { name: "agent_ready_written_audit", description: "Written 24h agent-readiness audit for one public URL ($9 x402).", inputSchema: { type: "object", properties: { url: { type: "string", format: "uri" } }, required: ["url"] } },
+  ],
+};
+app.get("/.well-known/mcp", (c) => c.json(AGENT_READY_MCP_MANIFEST));
+app.get("/.well-known/mcp.json", (c) => c.json(AGENT_READY_MCP_MANIFEST));
+
 app.get("/.well-known/x402-verify.txt", (c) => c.text("IR8FPsad8xx8lzt-Nll88KVE4FO_byqZgcd7EPyyJlE", 200, { "content-type": "text/plain; charset=utf-8" }));
 app.get("/.well-known/agent-trust.txt", (c) => c.text("agent-trust-j-GPgTFzfh7aE0XGpLMe0UCj\nagent-trust--dFxPq8vRT1tPNczs2Ej07NQ\n", 200, { "content-type": "text/plain; charset=utf-8" }));
 

@@ -136,9 +136,10 @@ async function probe(url, path, opts = {}) {
     };
     let targetHost = "";
     try { targetHost = new URL(target).hostname; } catch {}
-    const res = (targetHost === "weather-x402.x402-crypto-price.workers.dev" && SERVICE_ENV && SERVICE_ENV.WEATHER)
-      ? await SERVICE_ENV.WEATHER.fetch(new Request(target, reqInit))
-      : await fetch(target, reqInit);
+    const binding = targetHost === "weather-x402.x402-crypto-price.workers.dev" ? (SERVICE_ENV && SERVICE_ENV.WEATHER)
+      : targetHost === "agent-ready-audit.x402-crypto-price.workers.dev" ? (SERVICE_ENV && SERVICE_ENV.AUDIT)
+      : null;
+    const res = binding ? await binding.fetch(new Request(target, reqInit)) : await fetch(target, reqInit);
     const ct = (res.headers.get("content-type") || "").toLowerCase();
     let body = "";
     if (opts.read !== false) {
