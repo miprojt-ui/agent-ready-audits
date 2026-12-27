@@ -447,7 +447,7 @@ app.get("/openapi.json", (c) => c.json({
     "/fix-pack": {
       get: {
         operationId: "agentReadyFixPack",
-        summary: "Buy the Agent-Ready Quick Fix Pack for one public URL (x402, 1 USDC on Base): checks, gaps, prefilled llms.txt + MCP manifest + OpenAPI 3.1 skeleton",
+        summary: "Buy the Agent-Ready Quick Fix Pack for one public URL (x402, $0.10 intro on Base): checks, gaps, prefilled llms.txt + MCP manifest + OpenAPI 3.1 skeleton",
         parameters: [{ name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } }],
         responses: {
           200: { description: "Fix pack JSON with checks, gaps and prefilled files", content: { "application/json": { schema: { type: "object" } } } },

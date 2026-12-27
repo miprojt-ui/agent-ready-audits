@@ -137,7 +137,12 @@ async function probe(url, path, opts = {}) {
     if (opts.read !== false) {
       try { body = (await res.text()).slice(0, opts.maxLen || 400000); } catch {}
     }
-    return { status: res.status, ct, body, finalUrl: res.url };
+    const headers = {
+      wwwAuth: res.headers.get("www-authenticate") || "",
+      paymentRequired: res.headers.get("payment-required") || res.headers.get("x-payment-required") || "",
+      mcpSessionId: res.headers.get("mcp-session-id") || "",
+    };
+    return { status: res.status, ct, body, finalUrl: res.url, headers };
   } catch (e) {
     return { status: 0, ct: "", body: "", finalUrl: "", error: String((e && e.message) || e) };
   } finally { clearTimeout(t); }
@@ -232,22 +237,26 @@ function isLlmsOk(r) {
 function isOpenApi(r) {
   return Boolean(r && r.status === 200 && r.body &&
     (/^\s*\{/.test(r.body) || /(json|yaml|yml)/.test(r.ct || "")) &&
-    /"?openapi"?\s*:/.test(r.body));
+    /"?(?:openapi|swagger)"?\s*:/.test(r.body));
 }
 
-function mcpEndpointStatus(r) {
-  if (!r || !r.status) return false;
-  if (isHtml(r)) return false;
-  if (r.status === 200) {
-    const b = String(r.body || "").trim();
-    const ct = String(r.ct || "").toLowerCase();
-    return /^[\{\[]/.test(b) || /json|event-stream/.test(ct);
-  }
-  return [400, 401, 403, 405, 415, 422].includes(r.status);
+function isJsonRpcMcpResponse(r) {
+  if (!r || !r.status || isHtml(r)) return false;
+  const ct = String(r.ct || "").toLowerCase();
+  const b = String(r.body || "").trim();
+  const jsonish = /json|event-stream/.test(ct) || /^[\{\[]/.test(b) || /^event:/.test(b);
+  const isRpc = /"jsonrpc"\s*:\s*"2\.0"/.test(b);
+  return jsonish && isRpc && r.status >= 200 && r.status < 500;
+}
+
+function isMcpAuthChallenge(r) {
+  if (!r || r.status !== 401 || isHtml(r)) return false;
+  const h = String((r.headers && r.headers.wwwAuth) || "");
+  return /resource_metadata/i.test(h);
 }
 
 async function mcpInitProbe(origin, path) {
-  const payload = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "agent-ready-check", version: "4.1" } } });
+  const payload = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "agent-ready-check", version: "4.3" } } });
   return probe(origin, path, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-03-26" },
@@ -262,6 +271,31 @@ function isMcpManifest(r) {
   if (!r || r.status !== 200 || isHtml(r)) return false;
   const b = String(r.body || "").trim();
   return /^[\{\[]/.test(b) || /json/.test(String(r.ct || "").toLowerCase());
+}
+
+function decodeB64Json(h) {
+  try {
+    let x = String(h || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (x.length % 4) x += "=";
+    const bin = atob(x);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch { return null; }
+}
+
+function parseX402Header(r) {
+  const h = r && r.headers && r.headers.paymentRequired;
+  if (!h) return null;
+  const j = decodeB64Json(h);
+  if (!j || (!j.x402Version && !Array.isArray(j.accepts))) return null;
+  const accepts = Array.isArray(j.accepts) ? j.accepts : [];
+  return {
+    x402Version: j.x402Version || null,
+    networks: [...new Set(accepts.map((a) => a && a.network).filter(Boolean))],
+    schemes: [...new Set(accepts.map((a) => a && a.scheme).filter(Boolean))],
+    accepted: accepts.length,
+  };
 }
 
 async function runCheck(input) {
@@ -360,20 +394,23 @@ async function runCheck(input) {
   const oaHit = oaCandidates.find(([, r]) => isOpenApi(r));
   const oaStatuses = Object.fromEntries(oaOrigin.map(([p, r]) => [p, r.status]));
 
-  // MCP: live endpoint/manifest, mention in llms.txt, mention on the page, or one link deeper.
+  // MCP: require a real JSON-RPC initialize reply (or a 401 MCP auth challenge with resource_metadata, or a JSON manifest).
   let mcpLive = null;
-  if (mcpEndpointStatus(mcpOrigin)) {
+  if (mcpOrigin.status && mcpOrigin.status >= 200 && mcpOrigin.status < 500 && !isHtml(mcpOrigin)) {
     const init = await mcpInitProbe(origin, "/mcp");
-    if (mcpEndpointStatus(init)) mcpLive = { at: "/mcp", status: init.status, method: "POST initialize" };
-    else if ([401, 403, 405, 415, 422].includes(mcpOrigin.status)) mcpLive = { at: "/mcp", status: mcpOrigin.status, method: "GET" };
+    if (isJsonRpcMcpResponse(init)) mcpLive = { at: "/mcp", status: init.status, method: "initialize" };
+    else if (isMcpAuthChallenge(init)) mcpLive = { at: "/mcp", status: 401, method: "auth_challenge" };
+    else if (isMcpAuthChallenge(mcpOrigin)) mcpLive = { at: "/mcp", status: 401, method: "auth_challenge" };
   }
   if (!mcpLive && isMcpManifest(well)) mcpLive = { at: "/.well-known/mcp", status: well.status, method: "manifest" };
   if (!mcpLive) {
     for (const d of deep.filter((x) => /(?:^|\/)(?:mcp|mcp\.json)(?:\/|$|\?)|well-known\/mcp/i.test(x.url))) {
       if (isMcpManifest(d)) { mcpLive = { at: d.url, status: d.status, method: "manifest" }; break; }
-      if (d.status !== 0 && mcpEndpointStatus(d)) {
-        const init = await mcpInitProbe(origin, new URL(d.url).pathname + new URL(d.url).search);
-        if (mcpEndpointStatus(init)) { mcpLive = { at: d.url, status: init.status, method: "POST initialize" }; break; }
+      if (d.status && d.status >= 200 && d.status < 500 && !isHtml(d)) {
+        const u = new URL(d.url);
+        const init = await mcpInitProbe(u.origin, u.pathname + u.search);
+        if (isJsonRpcMcpResponse(init)) { mcpLive = { at: d.url, status: init.status, method: "initialize" }; break; }
+        if (isMcpAuthChallenge(init)) { mcpLive = { at: d.url, status: 401, method: "auth_challenge" }; break; }
       }
     }
   }
@@ -387,12 +424,15 @@ async function runCheck(input) {
     : mcpDocumented ? "documented_only"
     : null;
 
-  // x402 / HTTP 402: mention in llms.txt, an openapi file, the page, or one link deeper.
+  // x402 / HTTP 402: live PAYMENT-REQUIRED header/quote, or mention in llms.txt/openapi/page/one link deeper.
+  const x402Quote = parseX402Header(page) || parseX402Header(mcpOrigin) || parseX402Header(well);
   const deepX402 = deep.find((d) => mentionsX402(d.text) || mentions402(d.text));
   const x402InLlms = mentionsX402(llmsBody);
   const x402InOa = Boolean(oaHit && mentionsX402(oaHit[1].body));
-  const x402Pass = Boolean(x402InLlms || x402InOa || pageX402 || page402 || deepX402 || commonHrefs.some((l) => /x402/i.test(l)));
-  const x402Evidence = x402InLlms ? "llms.txt"
+  const x402Documented = Boolean(x402InLlms || x402InOa || pageX402 || page402 || deepX402 || commonHrefs.some((l) => /x402/i.test(l)));
+  const x402Pass = Boolean(x402Quote || x402Documented);
+  const x402Evidence = x402Quote ? "header:payment-required"
+    : x402InLlms ? "llms.txt"
     : x402InOa ? "openapi"
     : pageX402 ? "page:x402"
     : page402 ? "page:http-402"
@@ -427,6 +467,10 @@ async function runCheck(input) {
     x402: {
       pass: x402Pass,
       evidence: x402Evidence,
+      quote_present: Boolean(x402Quote),
+      quote_version: x402Quote ? x402Quote.x402Version : null,
+      quote_networks: x402Quote ? x402Quote.networks : [],
+      documented_in_text: x402Documented,
       http_402_mention: Boolean(page402 || x402InLlms || x402InOa || (deepX402 && mentions402(deepX402.text))),
     },
   };
