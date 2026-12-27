@@ -21,6 +21,7 @@
 ## Offers (x402 / USDC on Base)
 
 - Endpoint Audit, $9 / 24h: 3 reproducible gaps + paste-ready llms.txt, OpenAPI 3.1 and MCP snippets.
+- Instant audit report, $0.05 via x402: 0-4 checks, exact gaps and a Markdown report for one public URL (GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=<url>)
 - Quick Fix Pack, $0.10 intro price instant via x402: 0-4 checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI 3.1 skeleton for your origin (GET https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=<public-url>).
 - Wafermap Marketplace listing for the Quick Fix Pack ($0.05/call): https://wafermap.xyz/v1/m/agent-ready-fix-pack
 - Agent-Ready Starter Kit, $19: templates + a working x402 USDC-on-Base Cloudflare Worker paywall.

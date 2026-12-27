@@ -13,9 +13,11 @@ const PAY_TO = process.env.PAY_TO;
 const PRICE_PER_CALL = process.env.PRICE_PER_CALL || "$9.00";
 const KIT_PRICE = process.env.KIT_PRICE || "$19.00";
 const FIX_PRICE = process.env.FIX_PRICE || "$0.10";
+const INSTANT_PRICE = process.env.INSTANT_PRICE || "$0.05";
 const KIT_SHA256 = process.env.KIT_SHA256 || "de4c2220a097f10fb535c9df14746cc4e7e36c82f3b906ddf22f05cd896483e5";
 const KIT_BYTES = Number(process.env.KIT_BYTES || "8888");
 const KIT_FILENAME = process.env.KIT_FILENAME || "agent-ready-starter-kit.zip";
+const INSTANT_DESCRIPTION = "Agent-readiness audit — instant Markdown report and JSON for one public URL: 0-4 live checks (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention), exact gaps, paste-ready snippets and re-run commands. $0.05 USDC on Base via x402, no account.";
 const KIT_DESCRIPTION = "Agent readiness starter kit (Agent-Ready Starter Kit): llms.txt, OpenAPI 3.1 and MCP manifest templates plus a working x402 USDC-on-Base Cloudflare Worker paywall, checklist and license. Instant zip delivery as base64 JSON.";
 const FIX_DESCRIPTION = "Agent-Ready Quick Fix Pack: ready-to-paste llms.txt generator, MCP manifest and OpenAPI 3.1 skeleton plus a 0-4 agent readiness audit for one public URL (llms.txt, public openapi.json, MCP endpoint/manifest, x402/HTTP 402 mention) with exact gaps. Instant JSON, 1 USDC on Base via x402; lightweight MCP audit and API readiness check.";
 const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || "https://agent-ready-audit.x402-crypto-price.workers.dev";
@@ -48,6 +50,11 @@ const KIT_PAYMENT_OPTION = {
 const FIX_PAYMENT_OPTION = {
   ...PAYMENT_OPTION,
   price: FIX_PRICE,
+};
+
+const INSTANT_PAYMENT_OPTION = {
+  ...PAYMENT_OPTION,
+  price: INSTANT_PRICE,
 };
 
 let facilitatorInitialization;
@@ -96,6 +103,26 @@ const paidMiddleware = paymentMiddleware(
               report_markdown: "# Agent-Ready Endpoint Audit — https://example.com/docs/ ...",
               generated_at: "2026-12-26T00:00:00.000Z",
             },
+            schema: { type: "object" },
+          },
+        }),
+      },
+    },
+    "GET /audit-instant": {
+      accepts: [INSTANT_PAYMENT_OPTION],
+      description: INSTANT_DESCRIPTION,
+      serviceName: "Agent-Readiness Audit — Instant Report",
+      tags: ["agent-readiness", "agent-readiness-audit", "llms.txt", "llms-txt-check", "openapi", "openapi-check", "mcp", "mcp-audit", "x402", "api-readiness", "api-audit", "instant-report"],
+      mimeType: "application/json",
+      extensions: {
+        ...declareDiscoveryExtension({
+          input: { url: "https://example.com/docs/" },
+          inputSchema: {
+            properties: { url: { type: "string", format: "uri", description: "Public http(s) URL or docs page to audit" } },
+            required: ["url"],
+          },
+          output: {
+            example: { url: "https://example.com/docs/", score: 2, max: 4, report_markdown: "# Agent-Ready Endpoint Audit — https://example.com/docs/ ...", generated_at: "2026-12-26T00:00:00.000Z" },
             schema: { type: "object" },
           },
         }),
@@ -261,8 +288,9 @@ app.use(async (c, next) => {
   const isAudit = c.req.path === "/audit";
   const isKit = c.req.path === "/starter-kit";
   const isFix = c.req.path === "/fix-pack";
-  if (!isAudit && !isKit && !isFix) return next();
-  if (isAudit || isFix) {
+  const isInstant = c.req.path === "/audit-instant";
+  if (!isAudit && !isKit && !isFix && !isInstant) return next();
+  if ((isAudit || isFix || isInstant) && c.req.query("url") !== undefined) {
     const target = cleanUrl(c.req.query("url"));
     if (!target) {
       return c.json({ error: "invalid_url", message: "Pass ?url=https://public-api.example.com or https://example.com/docs/ (public http(s) URLs only)." }, 400);
@@ -311,6 +339,7 @@ app.get("/", (c) => c.json({
   payTo: PAY_TO,
   paidEndpoints: {
     audit: { path: "/audit", query: { url: "public http(s) URL or docs page" }, price: PRICE_PER_CALL, delivery: "instant JSON + markdown report" },
+    instantAudit: { path: "/audit-instant", query: { url: "public http(s) URL or docs page" }, price: INSTANT_PRICE, delivery: "instant JSON + markdown report (intro price)" },
     fixPack: { path: "/fix-pack", query: { url: "public http(s) URL or docs page" }, price: FIX_PRICE, delivery: "instant JSON: checks, gaps, prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton" },
     starterKit: { path: "/starter-kit", price: KIT_PRICE, delivery: "instant JSON with zip_base64 (agent-ready-starter-kit.zip)" },
   },
@@ -332,6 +361,7 @@ const discoveryAccepts = [{
 
 const kitAccepts = [{ ...discoveryAccepts[0], amount: (Number(KIT_PRICE.replace("$", "")) * 1_000_000).toString() }];
 const fixAccepts = [{ ...discoveryAccepts[0], amount: (Number(FIX_PRICE.replace("$", "")) * 1_000_000).toString() }];
+const instantAccepts = [{ ...discoveryAccepts[0], amount: (Number(INSTANT_PRICE.replace("$", "")) * 1_000_000).toString() }];
 
 const discoveryManifest = {
   x402Version: 2,
@@ -342,6 +372,7 @@ const discoveryManifest = {
   accepts: discoveryAccepts,
   resources: [
     { url: `${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/`, description: DESCRIPTION, accepts: discoveryAccepts },
+    { url: `${PUBLIC_BASE_URL}/audit-instant?url=https://example.com/docs/`, description: INSTANT_DESCRIPTION, accepts: instantAccepts },
     { url: `${PUBLIC_BASE_URL}/fix-pack?url=https://example.com/docs/`, description: FIX_DESCRIPTION, accepts: fixAccepts },
     { url: `${PUBLIC_BASE_URL}/starter-kit`, description: KIT_DESCRIPTION, accepts: kitAccepts },
   ],
@@ -359,6 +390,8 @@ app.get("/llms.txt", (c) => c.text(`# Agent-Ready Audit API (x402)
 
 - GET ${PUBLIC_BASE_URL}/audit?url=https://example.com/docs/
   Price: ${PRICE_PER_CALL} USDC on Base (eip155:8453), x402 exact, no account or API key. Response: JSON with url, score (0-4), checks, report_markdown, generated_at.
+- GET ${PUBLIC_BASE_URL}/audit-instant?url=https://example.com/docs/
+  Price: ${INSTANT_PRICE} USDC on Base (eip155:8453), x402 exact, no account or API key. Response: JSON with url, score (0-4), checks, page, report_markdown (instant Markdown audit report), generated_at.
 - GET ${PUBLIC_BASE_URL}/fix-pack?url=https://example.com/docs/
   Price: ${FIX_PRICE} USDC on Base (eip155:8453), x402 exact, no account or API key. Response: JSON with url, score (0-4), checks, gaps, files (prefilled llms.txt, mcp-manifest.json, openapi.skeleton.json), verify_command, generated_at.
 - GET ${PUBLIC_BASE_URL}/starter-kit
@@ -383,7 +416,7 @@ app.get("/openapi.json", (c) => c.json({
     version: "1.0.0",
     description: DESCRIPTION,
     contact: { name: "Caja Research Ops", email: "miprojt@gmail.com" },
-    "x-guidance": `Paid routes use x402 exact USDC on Base (eip155:8453): audit ${PRICE_PER_CALL}, fix-pack ${FIX_PRICE}, starter-kit ${KIT_PRICE}; payTo ${PAY_TO}. No API key required.`,
+    "x-guidance": `Paid routes use x402 exact USDC on Base (eip155:8453): audit ${PRICE_PER_CALL}, audit-instant ${INSTANT_PRICE}, fix-pack ${FIX_PRICE}, starter-kit ${KIT_PRICE}; payTo ${PAY_TO}. No API key required.`,
   },
   servers: [{ url: PUBLIC_BASE_URL }],
   paths: {
@@ -391,6 +424,18 @@ app.get("/openapi.json", (c) => c.json({
       get: {
         operationId: "agentReadyAudit",
         summary: "Buy a written agent-readiness audit for one public URL (x402, 9 USDC on Base)",
+        parameters: [{ name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } }],
+        responses: {
+          200: { description: "Audit JSON including report_markdown", content: { "application/json": { schema: { type: "object" } } } },
+          400: { description: "Missing or invalid url" },
+          402: { description: "Payment required (x402 exact USDC on Base)" },
+        },
+      },
+    },
+    "/audit-instant": {
+      get: {
+        operationId: "agentReadyAuditInstant",
+        summary: "Buy an instant Agent-Readiness Audit Markdown report for one public URL (x402, 0.05 USDC on Base)",
         parameters: [{ name: "url", in: "query", required: true, schema: { type: "string", format: "uri" } }],
         responses: {
           200: { description: "Audit JSON including report_markdown", content: { "application/json": { schema: { type: "object" } } } },
@@ -540,8 +585,7 @@ app.get("/starter-kit", async (c) => {
   });
 });
 
-app.get("/audit", async (c) => {
-  const target = cleanUrl(c.req.query("url"));
+async function buildAuditResponse(c, target, priceLabel) {
   if (!target) return c.json({ error: "invalid_url" }, 400);
   let data;
   try {
@@ -564,10 +608,13 @@ app.get("/audit", async (c) => {
     page: data.page,
     report_markdown: report,
     generated_at: new Date().toISOString(),
-    price_paid_usdc: PRICE_PER_CALL.replace("$", ""),
+    price_paid_usdc: priceLabel,
     delivered_by: "agent-ready-audit (x402)",
   });
-});
+}
+
+app.get("/audit", async (c) => buildAuditResponse(c, cleanUrl(c.req.query("url")), PRICE_PER_CALL.replace("$", "")));
+app.get("/audit-instant", async (c) => buildAuditResponse(c, cleanUrl(c.req.query("url")), INSTANT_PRICE.replace("$", "")));
 
 export default app;
 
