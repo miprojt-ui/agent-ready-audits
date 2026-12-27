@@ -186,6 +186,25 @@ function extractLinks(html, baseUrl) {
   return out;
 }
 
+function extractMarkdownLinks(md, baseUrl) {
+  const out = [];
+  const seen = new Set();
+  const re = /https?:\/\/[^\s)\]}>"'`]+/g;
+  let m;
+  while ((m = re.exec(md || ""))) {
+    let raw = String(m[0] || "").replace(/[.,;:!?]+$/, "");
+    try {
+      const abs = new URL(raw, baseUrl);
+      if (abs.protocol !== "https:" && abs.protocol !== "http:") continue;
+      if (isPrivateHost(abs.hostname.toLowerCase())) continue;
+      abs.hash = "";
+      const s = abs.href;
+      if (!seen.has(s)) { seen.add(s); out.push(s); }
+    } catch {}
+  }
+  return out;
+}
+
 function linkWeight(link, pageUrl, pageHasSignal) {
   let s = 0;
   const l = link.toLowerCase();
@@ -299,11 +318,13 @@ async function runCheck(input) {
 
   // Page analysis.
   const pageHtml = isHtml(page) && page.status >= 200 && page.status < 400;
+  const pageMarkdown = !isHtml(page) && /markdown|text\/plain|text\/x-markdown/i.test(page.ct || "") && page.status >= 200 && page.status < 400;
   const pageText = page.status >= 200 && page.status < 500 ? textOf(page) : "";
-  const links = pageHtml ? extractLinks(page.body, resolvedPageUrl) : [];
-  const pageMcp = pageHtml && mentionsMcp(pageText);
-  const pageX402 = pageHtml && mentionsX402(pageText);
-  const page402 = pageHtml && mentions402(pageText);
+  const links = pageHtml ? extractLinks(page.body, resolvedPageUrl) : pageMarkdown ? extractMarkdownLinks(page.body || "", resolvedPageUrl) : [];
+  const pageReadable = pageHtml || pageMarkdown;
+  const pageMcp = pageReadable && mentionsMcp(pageText);
+  const pageX402 = pageReadable && mentionsX402(pageText);
+  const page402 = pageReadable && mentions402(pageText);
   const commonHrefs = links.filter((l) => /(?:^|\/)(?:mcp|mcp\.json)(?:\/|$|\?)|well-known\/mcp|x402/i.test(l));
   const pageHasSignal = pageMcp || pageX402 || page402 || commonHrefs.length > 0;
 
