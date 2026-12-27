@@ -618,6 +618,26 @@ async function buildAuditResponse(c, target, priceLabel) {
 app.get("/audit", async (c) => buildAuditResponse(c, cleanUrl(c.req.query("url")), PRICE_PER_CALL.replace("$", "")));
 app.get("/audit-instant", async (c) => buildAuditResponse(c, cleanUrl(c.req.query("url")), INSTANT_PRICE.replace("$", "")));
 
+async function tools402Target(c, fallback) {
+  let target = cleanUrl(c.req.query("url"));
+  if (!target && c.req.method === "POST") {
+    try { const body = await c.req.json(); target = cleanUrl(body && body.url); } catch {}
+  }
+  return target || fallback;
+}
+async function tools402FixPack(c) {
+  if (!c.env.TOOLS402_PATH_SECRET || c.req.param("secret") !== c.env.TOOLS402_PATH_SECRET) return c.json({ error: "not_found" }, 404);
+  return buildFixPackResponse(c, await tools402Target(c, "https://factorium.network/mcp-check"), "0.10");
+}
+async function tools402AuditInstant(c) {
+  if (!c.env.TOOLS402_PATH_SECRET || c.req.param("secret") !== c.env.TOOLS402_PATH_SECRET) return c.json({ error: "not_found" }, 404);
+  return buildAuditResponse(c, await tools402Target(c, "https://factorium.network/mcp-check"), "0.05");
+}
+app.get("/tools402/:secret/fix-pack", tools402FixPack);
+app.post("/tools402/:secret/fix-pack", tools402FixPack);
+app.get("/tools402/:secret/audit-instant", tools402AuditInstant);
+app.post("/tools402/:secret/audit-instant", tools402AuditInstant);
+
 export default app;
 
 export { buildReport, cleanUrl };
