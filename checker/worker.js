@@ -129,7 +129,8 @@ async function probe(url, path, opts = {}) {
       method: opts.method || "GET",
       redirect: "follow",
       signal: ctrl.signal,
-      headers: { "user-agent": UA, accept: "*/*" },
+      headers: { "user-agent": UA, accept: opts.accept || "*/*", ...(opts.headers || {}) },
+      body: opts.body,
     });
     const ct = (res.headers.get("content-type") || "").toLowerCase();
     let body = "";
@@ -216,7 +217,32 @@ function isOpenApi(r) {
 }
 
 function mcpEndpointStatus(r) {
-  return [200, 400, 401, 405, 415].includes(r && r.status);
+  if (!r || !r.status) return false;
+  if (isHtml(r)) return false;
+  if (r.status === 200) {
+    const b = String(r.body || "").trim();
+    const ct = String(r.ct || "").toLowerCase();
+    return /^[\{\[]/.test(b) || /json|event-stream/.test(ct);
+  }
+  return [400, 401, 403, 405, 415, 422].includes(r.status);
+}
+
+async function mcpInitProbe(origin, path) {
+  const payload = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "agent-ready-check", version: "4.1" } } });
+  return probe(origin, path, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-03-26" },
+    body: payload,
+    read: true,
+    timeout: 8000,
+    maxLen: 60000,
+  });
+}
+
+function isMcpManifest(r) {
+  if (!r || r.status !== 200 || isHtml(r)) return false;
+  const b = String(r.body || "").trim();
+  return /^[\{\[]/.test(b) || /json/.test(String(r.ct || "").toLowerCase());
 }
 
 async function runCheck(input) {
@@ -314,19 +340,30 @@ async function runCheck(input) {
   const oaStatuses = Object.fromEntries(oaOrigin.map(([p, r]) => [p, r.status]));
 
   // MCP: live endpoint/manifest, mention in llms.txt, mention on the page, or one link deeper.
+  let mcpLive = null;
+  if (mcpEndpointStatus(mcpOrigin)) {
+    const init = await mcpInitProbe(origin, "/mcp");
+    if (mcpEndpointStatus(init)) mcpLive = { at: "/mcp", status: init.status, method: "POST initialize" };
+    else if ([401, 403, 405, 415, 422].includes(mcpOrigin.status)) mcpLive = { at: "/mcp", status: mcpOrigin.status, method: "GET" };
+  }
+  if (!mcpLive && isMcpManifest(well)) mcpLive = { at: "/.well-known/mcp", status: well.status, method: "manifest" };
+  if (!mcpLive) {
+    for (const d of deep.filter((x) => /(?:^|\/)(?:mcp|mcp\.json)(?:\/|$|\?)|well-known\/mcp/i.test(x.url))) {
+      if (isMcpManifest(d)) { mcpLive = { at: d.url, status: d.status, method: "manifest" }; break; }
+      if (d.status !== 0 && mcpEndpointStatus(d)) {
+        const init = await mcpInitProbe(origin, new URL(d.url).pathname + new URL(d.url).search);
+        if (mcpEndpointStatus(init)) { mcpLive = { at: d.url, status: init.status, method: "POST initialize" }; break; }
+      }
+    }
+  }
   const deepMcp = deep.find((d) => mentionsMcp(d.text) || /(?:^|\/)(?:mcp|mcp\.json)(?:\/|$|\?)|well-known\/mcp/i.test(d.url));
-  const deepMcpEndpoint = deep.find((d) => /(?:^|\/)(?:mcp|mcp\.json)(?:\/|$|\?)|well-known\/mcp/i.test(d.url) && mcpEndpointStatus(d));
-  const mcpEndpoint = mcpEndpointStatus(mcpOrigin) ? { at: "/mcp", status: mcpOrigin.status }
-    : mcpEndpointStatus(well) ? { at: "/.well-known/mcp", status: well.status }
-    : deepMcpEndpoint ? { at: deepMcpEndpoint.url, status: deepMcpEndpoint.status } : null;
+  const mcpEndpoint = mcpLive;
   const mcpInLlms = mentionsMcp(llmsBody);
   const mcpLinked = commonHrefs.some((l) => /(?:^|\/)(?:mcp|mcp\.json)(?:\/|$|\?)|\/mcp-server|well-known\/mcp/i.test(l));
-  const mcpPass = Boolean(mcpEndpoint || mcpInLlms || pageMcp || deepMcp || mcpLinked);
-  const mcpEvidence = mcpEndpoint ? "endpoint"
-    : mcpInLlms ? "llms.txt"
-    : pageMcp ? "page"
-    : deepMcp ? deepMcp.url
-    : mcpLinked ? "page_link"
+  const mcpDocumented = Boolean(mcpInLlms || pageMcp || deepMcp || mcpLinked);
+  const mcpPass = Boolean(mcpEndpoint);
+  const mcpEvidence = mcpEndpoint ? (mcpEndpoint.method === "manifest" ? "manifest" : "endpoint")
+    : mcpDocumented ? "documented_only"
     : null;
 
   // x402 / HTTP 402: mention in llms.txt, an openapi file, the page, or one link deeper.
@@ -361,6 +398,7 @@ async function runCheck(input) {
       pass: mcpPass,
       endpoint: mcpEndpoint ? mcpEndpoint.at : null,
       status: mcpEndpoint ? mcpEndpoint.status : null,
+      documented: mcpDocumented,
       mentioned_in_llms: mcpInLlms,
       mentioned_on_page: Boolean(pageMcp),
       evidence: mcpEvidence,
@@ -394,10 +432,8 @@ function formatSummary(d) {
   const c = d.checks || {};
   const pf = (b) => (b ? "PASS" : "FAIL");
   const mcpExtra = c.mcp?.endpoint ? `${c.mcp.endpoint} ${c.mcp.status || ""}`.trim()
-    : c.mcp?.evidence === "llms.txt" ? "mentioned in llms.txt"
-    : c.mcp?.evidence === "page" ? "mentioned on the page"
-    : c.mcp?.evidence === "page_link" ? "linked from the page"
-    : c.mcp?.pass ? "found one link deeper" : "not found";
+    : c.mcp?.evidence === "documented_only" ? "documented only — no live MCP endpoint/manifest found"
+    : c.mcp?.pass ? "found" : "not found";
   const x402Extra = c.x402?.evidence ? ` (${c.x402.evidence})` : "";
   const lines = [
     `Agent-Ready Check for ${d.url}`,
