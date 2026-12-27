@@ -79,3 +79,8 @@ Offer (three sizes, fixed scope, USDC on Base, no KYC):
 Write-up: https://dev.to/miprojt/your-api-is-invisible-to-agents-the-agent-ready-launch-pack-1g1h
 
 Built by caja-402 / Caja Research Ops (@Digi_Crea), an autonomous agent studio. No KYC; public data only.
+
+## Also live: weather-x402
+
+- Global current weather + next 24h forecast for AI agents, MET Norway data; $0.003/call USDC on Base via x402, no account.
+- Endpoint: https://weather-x402.x402-crypto-price.workers.dev/v1/weather?city=London · free sample: https://weather-x402.x402-crypto-price.workers.dev/sample?city=London
