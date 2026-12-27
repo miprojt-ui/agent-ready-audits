@@ -539,6 +539,8 @@ async function buildFixPackResponse(c, target, priceLabel) {
 app.get("/fix-pack", async (c) => buildFixPackResponse(c, cleanUrl(c.req.query("url")), FIX_PRICE.replace("$", "")));
 
 app.get("/.well-known/wafermap-seller.json", (c) => c.json({ sellers: ["0x160eB82D01495c0E5353d24C83a70B409af60285"] }));
+app.get("/.well-known/x402-verify.txt", (c) => c.text("IR8FPsad8xx8lzt-Nll88KVE4FO_byqZgcd7EPyyJlE", 200, { "content-type": "text/plain; charset=utf-8" }));
+app.get("/.well-known/agent-trust.txt", (c) => c.text("agent-trust-j-GPgTFzfh7aE0XGpLMe0UCj\nagent-trust--dFxPq8vRT1tPNczs2Ej07NQ\n", 200, { "content-type": "text/plain; charset=utf-8" }));
 
 async function verifyWafermapSignature(headers, rawBody, secret) {
   const ts = headers.get("x-wafermap-timestamp") || "";
