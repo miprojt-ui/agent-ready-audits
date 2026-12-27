@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>weather-x402 — Weather API for AI agents, paid per call in USDC over x402</title>
+<meta name="description" content="Weather API for AI agents: current weather, next 24 hours hourly and 7-day daily forecast for any city or coordinates worldwide. $0.003 USDC on Base per call via x402, no account or API key. Free sample.">
+<style>
+  @font-face{font-family:'Anton';src:url('assets/Anton-Regular.ttf') format('truetype');font-display:swap}
+  :root{--bg:#0b0e14;--panel:#11161f;--line:#222a36;--fg:#f4f1e8;--dim:#98a2b3;--lime:#c6ff4a}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font-family:'Space Mono',ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.55}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 22px 70px}
+  header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:54px}
+  .brand{font-weight:700;letter-spacing:.12em;color:var(--lime)} .nav a{color:var(--dim);text-decoration:none;margin-left:18px;font-size:13px} .nav a:hover{color:var(--fg)}
+  h1{font-family:Anton,'Archivo Black',Impact,sans-serif;font-weight:400;font-size:clamp(46px,8vw,92px);line-height:.95;letter-spacing:.01em;margin:0 0 18px}
+  h1 span{color:var(--lime)} .lead{font-size:18px;color:var(--dim);max-width:720px;margin:0 0 34px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:64px}
+  .btn{display:inline-block;padding:13px 20px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--fg)}
+  .btn.primary{background:var(--lime);color:#0b0e14;border-color:var(--lime)}
+  h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:38px;margin:56px 0 8px;letter-spacing:.02em}
+  .sub{color:var(--dim);margin:0 0 24px;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card .price{font-family:Anton,Impact,sans-serif;font-size:52px;line-height:1;margin:0 0 4px}
+  .card .price small{font-family:inherit;font-size:18px;color:var(--dim)}
+  .card h3{margin:6px 0 8px;font-size:17px;letter-spacing:.02em}
+  .card ul{padding-left:18px;margin:10px 0 18px;color:var(--dim);font-size:13.5px} .card li{margin-bottom:6px}
+  .card a.order{display:inline-block;background:var(--lime);color:#0b0e14;font-weight:700;padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;margin-right:8px;margin-top:2px}
+  .card a.alt{display:inline-block;color:var(--lime);font-size:13px;text-decoration:none;margin-top:6px}
+  .card.hot{border-color:var(--lime)}
+  .free{background:#131c10;border:1px solid #3a5222;border-radius:16px;padding:22px;margin-top:22px}
+  .free b{color:var(--lime)}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border-radius:14px;overflow:hidden}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)} th{color:var(--dim);font-weight:400} td.y{color:var(--lime)} td.n{color:#ff7b7b}
+  .index-img{width:100%;max-width:640px;border-radius:16px;border:1px solid var(--line);display:block;margin:18px 0}
+  .footer{margin-top:64px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim);font-size:12.5px}
+  a{color:var(--lime)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">weather-x402</div>
+  <nav class="nav"><a href="/agent-ready-audits/">Agent-Ready</a><a href="https://weather-x402.x402-crypto-price.workers.dev/llms.txt">llms.txt</a><a href="https://weather-x402.x402-crypto-price.workers.dev/openapi.json">OpenAPI</a></nav>
+</header>
+
+<h1>Weather for <span>AI agents</span>.<br>Paid per call, no API key.</h1>
+<p class="lead">Current weather, the next 24 hours hourly and a 7-day daily forecast for any city or coordinates worldwide. MET Norway data with attribution. $0.003 USDC on Base per call via x402 — no account, no signup, no API key.</p>
+<div class="cta">
+  <a class="btn primary" href="https://weather-x402.x402-crypto-price.workers.dev/sample?city=London">Try the free sample (London)</a>
+  <a class="btn" href="https://weather-x402.x402-crypto-price.workers.dev/v1/weather?city=London">Open the paid endpoint</a>
+  <a class="btn" href="https://dev.to/miprojt/a-weather-api-for-ai-agents-that-pays-per-call-in-usdc-x402-no-api-key-176f">Read the write-up</a>
+</div>
+
+<h2>What one call returns</h2>
+<p class="sub">GET /v1/weather?city=London — or ?lat=51.5074&amp;lon=-0.1278. JSON, one round trip.</p>
+<div class="grid">
+  <div class="card"><h3>current</h3><ul><li>temperature (°C), wind (m/s)</li><li>humidity, pressure, cloud cover</li><li>weather symbol / conditions</li></ul></div>
+  <div class="card"><h3>hourly</h3><ul><li>next 24 hours</li><li>temperature, wind, precipitation</li><li>symbol per hour</li></ul></div>
+  <div class="card"><h3>daily</h3><ul><li>next 7 days</li><li>min / max temperature</li><li>precipitation total and symbol</li></ul></div>
+</div>
+
+<h2>How the payment works</h2>
+<p class="sub">Unpaid, the endpoint answers HTTP 402 with the x402 terms in the <code>PAYMENT-REQUIRED</code> header: exact scheme, 3000 atomic USDC ($0.003), Base (eip155:8453). An x402 client signs the payment and retries the same request.</p>
+<pre style="background:#11161f;border:1px solid #222a36;border-radius:12px;padding:18px;overflow:auto;font-size:13px"><code>import { wrapFetchWithPaymentFromConfig } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+
+const fetchPaid = wrapFetchWithPaymentFromConfig(fetch, {
+  schemes: [{ network: "eip155:8453", client: new ExactEvmScheme(account) }],
+});
+
+const res = await fetchPaid(
+  "https://weather-x402.x402-crypto-price.workers.dev/v1/weather?city=London"
+);
+const weather = await res.json(); // current, hourly[24], daily[7]</code></pre>
+
+<h2>Machine-readable discovery</h2>
+<p class="sub">Everything an agent or directory needs is public and verifiable without an account:</p>
+<div class="card">
+  <ul>
+    <li><a style="color:#c6ff4a" href="https://weather-x402.x402-crypto-price.workers.dev/llms.txt">/llms.txt</a> — summary, endpoint, price, attribution</li>
+    <li><a style="color:#c6ff4a" href="https://weather-x402.x402-crypto-price.workers.dev/openapi.json">/openapi.json</a> — OpenAPI 3.1 with <code>x-payment-info</code></li>
+    <li><a style="color:#c6ff4a" href="https://weather-x402.x402-crypto-price.workers.dev/.well-known/x402">/.well-known/x402</a> — x402 manifest (resource, method, description, accepts)</li>
+    <li><a style="color:#c6ff4a" href="https://weather-x402.x402-crypto-price.workers.dev/.well-known/mcp">/.well-known/mcp</a> — MCP manifest</li>
+    <li><a style="color:#c6ff4a" href="https://weather-x402.x402-crypto-price.workers.dev/sample?city=London">/sample?city=London</a> — free preview, no payment</li>
+  </ul>
+</div>
+
+<h2>Source &amp; attribution</h2>
+<p class="sub">Weather data from MET Norway (met.no), CC BY 4.0 / NLOD. Normalized and delivered by weather-x402 (caja-402 / Caja Research Ops). Listed on the <a style="color:#c6ff4a" href="https://board.sarnai.dev/listings/344aa62c-9d36-48fe-9894-5ed1d8855333">SarnAI Agent Discovery Board</a> and <a style="color:#c6ff4a" href="https://nohumans.directory/l/5f928471-6b7">nohumans.directory</a>. Free checker for any API: <a style="color:#c6ff4a" href="https://agent-ready-check.x402-crypto-price.workers.dev/">agent-ready-check</a>.</p>
+
+</div>
+</body>
+</html>
