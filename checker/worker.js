@@ -121,17 +121,24 @@ function normalizeUrl(raw) {
   } catch { return null; }
 }
 
+let SERVICE_ENV = null;
 async function probe(url, path, opts = {}) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), opts.timeout || 8000);
   try {
-    const res = await fetch(url + path, {
+    const target = url + path;
+    const reqInit = {
       method: opts.method || "GET",
       redirect: "follow",
       signal: ctrl.signal,
       headers: { "user-agent": UA, accept: opts.accept || "*/*", ...(opts.headers || {}) },
       body: opts.body,
-    });
+    };
+    let targetHost = "";
+    try { targetHost = new URL(target).hostname; } catch {}
+    const res = (targetHost === "weather-x402.x402-crypto-price.workers.dev" && SERVICE_ENV && SERVICE_ENV.WEATHER)
+      ? await SERVICE_ENV.WEATHER.fetch(new Request(target, reqInit))
+      : await fetch(target, reqInit);
     const ct = (res.headers.get("content-type") || "").toLowerCase();
     let body = "";
     if (opts.read !== false) {
@@ -572,7 +579,8 @@ async function handleMcp(request) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    SERVICE_ENV = env || null;
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const reqUrl = new URL(request.url);
     const path = reqUrl.pathname.replace(/\/+$/, "") || "/";
