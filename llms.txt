@@ -10,7 +10,7 @@
 - MCP (Streamable HTTP JSON-RPC, POST): https://agent-ready-check.x402-crypto-price.workers.dev/mcp
   Tool: agent_ready_check({"url": "https://example.com/docs/"})
 - Official MCP Registry: io.github.miprojt-ui/agent-ready-check (v1.0.0)
-- MCP manifest: https://miprojt-ui.github.io/agent-ready-audits/.well-known/mcp.json
+- MCP manifest: https://miprojt-ui.github.io/agent-ready-audits/mcp.json
 - Checker llms.txt: https://agent-ready-check.x402-crypto-price.workers.dev/llms.txt
 
 ## Free skills (local check)
