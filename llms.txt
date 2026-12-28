@@ -12,6 +12,7 @@
 - Official MCP Registry: io.github.miprojt-ui/agent-ready-check (v1.0.0)
 - MCP manifest: https://miprojt-ui.github.io/agent-ready-audits/mcp.json
 - Checker llms.txt: https://agent-ready-check.x402-crypto-price.workers.dev/llms.txt
+- OpenAPI discovery (v4.4): JSON or YAML specs, spec URLs in llms.txt/page text, linked specs and RFC 9727 /.well-known/api-catalog.
 
 ## Free skills (local check)
 
@@ -24,7 +25,9 @@
 - Endpoint Audit, $9 / 24h: 3 reproducible gaps + paste-ready llms.txt, OpenAPI 3.1 and MCP snippets.
 - Instant audit report, $0.01 via x402 (x402 endpoint preflight): 0-4 checks, live x402 quote checks, exact gaps and a Markdown report for one public URL (GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=<url>)
 - Same instant audit via FiatDock gateway (0% fee, charged only if delivered): https://fiatdock.com/s/svc_f6ae0a35-ca1a-4ba4-b55c-aad1ba852380?url=<url>
+- x402 Endpoint Preflight via FiatDock (MCP tool audit_instant, $0.01): https://fiatdock.com/s/svc_9681cfd2-57a7-4946-99bf-0a53de43efc2?url=<url>
 - Quick Fix Pack, $0.10 intro price instant via x402: 0-4 checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI 3.1 skeleton for your origin (GET https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=<public-url>).
+- Same Quick Fix Pack via FiatDock gateway (MCP tool fix_pack, $0.10, 0% fee): https://fiatdock.com/s/svc_15331180-4716-4844-b09e-da7e20fe872e?url=<public-url>
 - Wafermap Marketplace listing for the Quick Fix Pack ($0.05/call): https://wafermap.xyz/v1/m/agent-ready-fix-pack
 - Agent-Ready Starter Kit, $19: templates + a working x402 USDC-on-Base Cloudflare Worker paywall.
 - Launch Pack, $49 / 72h: audit + drop-in files + working x402 route + directory submissions + verification report.
