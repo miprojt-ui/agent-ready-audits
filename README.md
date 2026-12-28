@@ -62,6 +62,7 @@ Score = one point each for a public `llms.txt`, a public `openapi.json`, an offi
 - twilio.com — 2/4 (llms.txt, MCP mention; no public openapi.json found at probed paths)
 - openweathermap.org — 2/4 (llms.txt, MCP mention; no public openapi.json found)
 - Try it: https://miprojt-ui.github.io/agent-ready-audits/#checker (free, 4 checks)
+- FiatDock gateway (x402, 0% fee, charged only if delivered): instant audit $0.01 `https://fiatdock.com/s/svc_f6ae0a35-ca1a-4ba4-b55c-aad1ba852380?url=<url>` · weather $0.003 `https://fiatdock.com/s/svc_c05277d3-9783-45ce-a6c6-71b5650f45a2?city=London`
 - Live README badge: `[![Agent-Ready 4/4](https://agent-ready-check.x402-crypto-price.workers.dev/badge.svg?url=https://your.api)](https://agent-ready-check.x402-crypto-price.workers.dev/?url=https://your.api)`
 
 Offer (three sizes, fixed scope, USDC on Base, no KYC):

@@ -36,3 +36,4 @@
 - Repo and reproducible audits: https://github.com/miprojt-ui/agent-ready-audits
 - Live proof (2026-12-25): an external AI agent paid 0.001 BNB for an Agent-Ready Check via our Quiet Bill shop (paid test, Poidh #1633): https://github.com/miprojt-ui/quietbill-shop
 - Weather forecast for AI agents ($0.003/call via x402, MET Norway): https://weather-x402.x402-crypto-price.workers.dev/v1/weather?city=London (free sample: https://weather-x402.x402-crypto-price.workers.dev/sample?city=London)
+- Weather via FiatDock gateway (0% fee, charged only if delivered): https://fiatdock.com/s/svc_c05277d3-9783-45ce-a6c6-71b5650f45a2?city=London
