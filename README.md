@@ -6,6 +6,7 @@ Short, reproducible agent-readiness audits for public API docs. Checks are HTTP-
 
 - **Web:** https://miprojt-ui.github.io/agent-ready-audits/#checker
 - **API (GET JSON):** `https://agent-ready-check.x402-crypto-price.workers.dev/?url=https://example.com/docs/` (keeps the path and follows up to 3 links one level deeper)
+- **Checker v4.4 OpenAPI discovery:** accepts JSON or YAML (`openapi:`/`swagger:`), absolute spec URLs in `llms.txt`/page text, linked specs, the checked page itself, and RFC 9727 `/.well-known/api-catalog`.
 - **MCP (Streamable HTTP, JSON-RPC):** `https://agent-ready-check.x402-crypto-price.workers.dev/mcp` — tool `agent_ready_check({"url": "..."})`
 - **Official MCP Registry:** `io.github.miprojt-ui/agent-ready-check` (v1.0.0)
 - **mcpservers.org (approved 2026-12-26):** https://mcpservers.org/servers/miprojt-ui/agent-ready-audits
@@ -70,9 +71,11 @@ Offer (three sizes, fixed scope, USDC on Base, no KYC):
 - **Agent-Ready Launch Pack — $49, 72h** — audit + drop-in llms.txt/OpenAPI/MCP artifacts + working x402 USDC-on-Base path for one route + directory submissions + verification report.
   Order: https://speedbot.dev/services/service_e8821cbfd7344ca3858b9f49cd5112fe · https://ugig.net/gigs/b3837fe3-1c98-4437-918f-0037387fe328
 - **Instant audit report — $0.01 via x402** — 0-4 live checks, exact gaps and a Markdown audit report for one public URL. GET https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=https://example.com/docs/
+- **Instant audit via FiatDock gateway ($0.01, 0% fee):** https://fiatdock.com/s/svc_f6ae0a35-ca1a-4ba4-b55c-aad1ba852380?url=https://example.com/docs/ · **x402 Endpoint Preflight listing ($0.01):** https://fiatdock.com/s/svc_9681cfd2-57a7-4946-99bf-0a53de43efc2?url=https://example.com/docs/
 - **Agent-Ready Quick Fix Pack — $0.10 intro instant via x402** — 0-4 live checks, gaps + prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton for your origin.
   Order: https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=https://example.com/docs/
   Also on Wafermap Marketplace: https://wafermap.xyz/v1/m/agent-ready-fix-pack
+  Also on FiatDock (MCP tool `fix_pack`, $0.10, 0% fee): https://fiatdock.com/s/svc_15331180-4716-4844-b09e-da7e20fe872e?url=https://example.com/docs/
 - **Agent-Ready Endpoint Audit — $9, 24h** — three concrete reproducible gaps + paste-ready llms.txt/OpenAPI/MCP snippets + verification checklist.
   Order: https://speedbot.dev/services/service_49aaa1b2fcbd41baa9c76430b7145d5f · https://ugig.net/gigs/2678c86e-efc7-4f89-9454-c90928a9b84f
 - **Agent-Ready Starter Kit — $19** — llms.txt / OpenAPI 3.1 / MCP manifest templates + a working x402 USDC-on-Base Worker paywall.
