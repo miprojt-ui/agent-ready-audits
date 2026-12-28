@@ -1,0 +1,20 @@
+{
+  "name": "agent-ready-audits",
+  "description": "Agent-Ready tools for one public URL: free 0-4 readiness check (llms.txt, openapi.json, MCP, x402), $0.01 instant x402 endpoint preflight report, $0.10 Quick Fix Pack, $9 written audit.",
+  "transport": "http+x402",
+  "endpoint": "https://agent-ready-audit.x402-crypto-price.workers.dev/audit-instant?url=https://example.com/docs/",
+  "free_checker": "https://agent-ready-check.x402-crypto-price.workers.dev/?url=https://example.com/docs/",
+  "mcp": "https://agent-ready-check.x402-crypto-price.workers.dev/mcp",
+  "tools": [
+    {
+      "name": "agent_ready_check",
+      "description": "Free 0-4 agent-readiness check for any public URL or docs page: llms.txt, openapi.json, MCP endpoint/manifest, x402/HTTP 402 terms.",
+      "inputSchema": { "type": "object", "properties": { "url": { "type": "string", "format": "uri" } }, "required": ["url"] }
+    },
+    {
+      "name": "audit_instant",
+      "description": "Instant agent-readiness audit and x402 endpoint preflight report for one public URL ($0.01 USDC on Base via x402).",
+      "inputSchema": { "type": "object", "properties": { "url": { "type": "string", "format": "uri" } }, "required": ["url"] }
+    }
+  ]
+}
