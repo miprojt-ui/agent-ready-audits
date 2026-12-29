@@ -27,6 +27,7 @@
 - Same instant audit via FiatDock gateway (0% fee, charged only if delivered): https://fiatdock.com/s/svc_f6ae0a35-ca1a-4ba4-b55c-aad1ba852380?url=<url>
 - Domain Agent-Readiness & Security Headers Audit ($0.005 via FiatDock, MCP tool domain_audit): 0-4 agent checks + HSTS/CSP security headers, robots.txt, sitemap.xml and latency. https://fiatdock.com/s/svc_14bca7b2-0b42-471b-bcd6-746fa1657f5a?url=<url>
 - Direct x402: GET https://agent-ready-audit.x402-crypto-price.workers.dev/domain-audit?url=<public-url> ($0.005 USDC on Base, no account).
+- Security Headers Check ($0.002 via FiatDock, MCP tool domain_audit): HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy grade. https://fiatdock.com/s/svc_b786c531-c952-4da9-b4ff-5e317d0ef81e?url=<url>
 - x402 Endpoint Preflight via FiatDock (MCP tool audit_instant, $0.01): https://fiatdock.com/s/svc_9681cfd2-57a7-4946-99bf-0a53de43efc2?url=<url>
 - Quick Fix Pack, $0.10 intro price instant via x402: 0-4 checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI 3.1 skeleton for your origin (GET https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=<public-url>).
 - Same Quick Fix Pack via FiatDock gateway (MCP tool fix_pack, $0.10, 0% fee): https://fiatdock.com/s/svc_15331180-4716-4844-b09e-da7e20fe872e?url=<public-url>
