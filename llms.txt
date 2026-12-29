@@ -30,7 +30,7 @@
 - Security Headers Check ($0.002 via FiatDock, MCP tool domain_audit): HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy grade. https://fiatdock.com/s/svc_b786c531-c952-4da9-b4ff-5e317d0ef81e?url=<url>
 - x402 Endpoint Preflight via FiatDock (MCP tool audit_instant, $0.01): https://fiatdock.com/s/svc_9681cfd2-57a7-4946-99bf-0a53de43efc2?url=<url>
 - Quick Fix Pack, $0.10 intro price instant via x402: 0-4 checks, gaps + prefilled llms.txt / MCP manifest / OpenAPI 3.1 skeleton for your origin (GET https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=<public-url>).
-- Same Quick Fix Pack via FiatDock gateway (MCP tool fix_pack, $0.10, 0% fee): https://fiatdock.com/s/svc_15331180-4716-4844-b09e-da7e20fe872e?url=<public-url>
+- Same Quick Fix Pack via FiatDock gateway (MCP tool fix_pack, $0.05, 0% fee): https://fiatdock.com/s/svc_15331180-4716-4844-b09e-da7e20fe872e?url=<public-url>
 - Wafermap Marketplace listing for the Quick Fix Pack ($0.05/call): https://wafermap.xyz/v1/m/agent-ready-fix-pack
 - Agent-Ready Starter Kit, $19: templates + a working x402 USDC-on-Base Cloudflare Worker paywall.
 - Launch Pack, $49 / 72h: audit + drop-in files + working x402 route + directory submissions + verification report.
