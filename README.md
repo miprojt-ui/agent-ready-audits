@@ -74,6 +74,7 @@ Offer (three sizes, fixed scope, USDC on Base, no KYC):
 - **Instant audit via FiatDock gateway ($0.01, 0% fee):** https://fiatdock.com/s/svc_f6ae0a35-ca1a-4ba4-b55c-aad1ba852380?url=https://example.com/docs/ · **x402 Endpoint Preflight listing ($0.01):** https://fiatdock.com/s/svc_9681cfd2-57a7-4946-99bf-0a53de43efc2?url=https://example.com/docs/
 - **Domain Agent-Readiness & Security Headers Audit ($0.005 via FiatDock, MCP tool `domain_audit`):** 0-4 agent checks + HSTS/CSP/X-Frame-Options/Referrer-Policy headers + robots.txt, sitemap.xml, llms.txt and latency. https://fiatdock.com/s/svc_14bca7b2-0b42-471b-bcd6-746fa1657f5a?url=https://example.com/docs/
   Direct x402 endpoint: `GET https://agent-ready-audit.x402-crypto-price.workers.dev/domain-audit?url=<public-url>` ($0.005 USDC on Base).
+- **Security Headers Check ($0.002 via FiatDock, MCP tool `domain_audit`):** HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy grade for any URL. https://fiatdock.com/s/svc_b786c531-c952-4da9-b4ff-5e317d0ef81e?url=https://example.com/
 - **Agent-Ready Quick Fix Pack — $0.10 intro instant via x402** — 0-4 live checks, gaps + prefilled llms.txt, MCP manifest and OpenAPI 3.1 skeleton for your origin.
   Order: https://agent-ready-audit.x402-crypto-price.workers.dev/fix-pack?url=https://example.com/docs/
   Also on Wafermap Marketplace: https://wafermap.xyz/v1/m/agent-ready-fix-pack
